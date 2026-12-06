@@ -4,6 +4,8 @@ import { StatusBar } from 'expo-status-bar';
 import { CookListProvider } from '../kitchen/cookList';
 import { InventoryProvider } from '../kitchen/store';
 import { ListingsProvider } from '../listings';
+import { PickupBanner } from '../pickups/Banner';
+import { PickupsProvider } from '../pickups/store';
 import { ProfileProvider } from '../profile';
 import { colors } from '../theme';
 
@@ -16,7 +18,10 @@ export default function RootLayout() {
     <InventoryProvider>
       <CookListProvider>
         <StatusBar style="dark" />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
+        <PickupsProvider>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
+          <PickupBanner />
+        </PickupsProvider>
       </CookListProvider>
     </InventoryProvider>
   </ListingsProvider></ProfileProvider>;
