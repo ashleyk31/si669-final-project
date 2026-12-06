@@ -25,6 +25,7 @@ export default function Receipt() {
   const [rows, setRows] = useState<ReviewRow[]>([]);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
+  const addedRef = useRef(0);
 
   function showReview(parsed: ParsedReceipt, storeName: string) {
     setRows(buildReviewRows(parsed.items, { guessFoodType, defaultLocation, emojiFor: type => FOOD_EMOJI[type] }));
@@ -89,7 +90,6 @@ export default function Receipt() {
     busyRef.current = true;
     setBusy(true);
     setMessage('');
-    let added = 0;
     for (const row of chosen) {
       const saved = await addItem({
         name: row.name.trim(), emoji: row.emoji, quantity: row.quantity, location: row.location,
@@ -101,9 +101,12 @@ export default function Receipt() {
         setBusy(false);
         return;
       }
-      added += 1;
+      // Saved rows are unticked so a retry only saves the rest.
+      addedRef.current += 1;
+      updateRow(row.key, { selected: false });
     }
-    setReceiptNotice(`${added} items added from your receipt.`);
+    const added = addedRef.current;
+    setReceiptNotice(`${added} item${added === 1 ? '' : 's'} added from your receipt.`);
     router.back();
   }
 
