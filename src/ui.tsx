@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Link, router } from 'expo-router';
+import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -24,7 +24,7 @@ export function Page({ children, backTo, scroll = true, tab = false }: { childre
   const body = <View style={styles.inner}>{children}</View>;
   return <SafeAreaView style={styles.safe} edges={tab ? ['top'] : ['top', 'bottom']}>
     <View style={styles.header}>
-      <Link href="/" accessibilityLabel="PantryShare home" style={styles.brand}>{compact ? '✳' : '✳  pantryshare'}</Link>
+      <Text accessibilityRole="header" accessibilityLabel="PantryShare" style={styles.brand}>{compact ? '✳' : '✳  pantryshare'}</Text>
     </View>
     {backTo ? <View style={styles.backRow}><BackButton fallback={backTo} /></View> : null}
     {scroll ? <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>{body}</ScrollView> : body}

@@ -62,7 +62,7 @@ export default function Share() {
     const knownAllergens = allergens.trim().toLowerCase() === 'none' ? [] : allergens.trim() ? parseAllergens(allergens) : undefined;
     const saved = await addListing({ name: name.trim(), quantity: quantity.trim(), category, expiresOn: expiresOn.trim(), location: location.trim(), notes: notes.trim(), allergens: knownAllergens, imageUri });
     setBusy(false);
-    if (saved) router.replace('/leftovers?posted=1');
+    if (saved) router.dismissTo('/leftovers?posted=1');
   }
 
   return <Page backTo="/leftovers">

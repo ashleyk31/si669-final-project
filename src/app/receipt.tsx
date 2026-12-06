@@ -26,6 +26,7 @@ export default function Receipt() {
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const addedRef = useRef(0);
+  const pickingRef = useRef(false);
 
   function showReview(parsed: ParsedReceipt, storeName: string) {
     setRows(buildReviewRows(parsed.items, { guessFoodType, defaultLocation, emojiFor: type => FOOD_EMOJI[type] }));
@@ -46,6 +47,7 @@ export default function Receipt() {
     setStage('reading');
     try {
       const parsed = await readReceipt(`data:${asset.mimeType || 'image/jpeg'};base64,${asset.base64}`);
+      addedRef.current = 0;
       showReview(parsed, '');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'The receipt could not be read. Try again.');
@@ -53,24 +55,41 @@ export default function Receipt() {
     }
   }
 
-  async function takePhoto() {
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) {
-      setMessage('Camera access is off. Choose a photo instead.');
-      return;
+  async function pickPhoto(open: () => Promise<ImagePicker.ImagePickerResult | null>) {
+    if (pickingRef.current) return;
+    pickingRef.current = true;
+    try {
+      const result = await open();
+      if (result) await handlePicked(result);
+    } catch {
+      setMessage('The camera or photo library could not be opened. Try the sample receipt.');
+    } finally {
+      pickingRef.current = false;
     }
-    await handlePicked(await ImagePicker.launchCameraAsync(PICKER_OPTIONS));
   }
 
-  async function choosePhoto() {
-    await handlePicked(await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS));
+  function takePhoto() {
+    return pickPhoto(async () => {
+      const permission = await ImagePicker.requestCameraPermissionsAsync();
+      if (!permission.granted) {
+        setMessage('Camera access is off. Choose a photo instead.');
+        return null;
+      }
+      return ImagePicker.launchCameraAsync(PICKER_OPTIONS);
+    });
   }
 
-  function useSample() {
+  function choosePhoto() {
+    return pickPhoto(() => ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS));
+  }
+
+  function loadSample() {
+    addedRef.current = 0;
     showReview({ purchasedOn: null, items: SAMPLE_RECEIPT.items }, SAMPLE_RECEIPT.store);
   }
 
   function startOver() {
+    addedRef.current = 0;
     setRows([]);
     setMessage('');
     setStage('start');
@@ -107,7 +126,8 @@ export default function Receipt() {
     }
     const added = addedRef.current;
     setReceiptNotice(`${added} item${added === 1 ? '' : 's'} added from your receipt.`);
-    router.back();
+    if (router.canGoBack()) router.back();
+    else router.replace('/inventory');
   }
 
   return <Page backTo="/inventory">
@@ -116,9 +136,9 @@ export default function Receipt() {
       <View style={styles.stack}>
         <ActionButton label="Take photo" icon="camera-outline" onPress={takePhoto} />
         <ActionButton label="Choose from photos" icon="images-outline" onPress={choosePhoto} />
-        <ActionButton label="Use sample receipt" secondary onPress={useSample} />
+        <ActionButton label="Use sample receipt" secondary onPress={loadSample} />
         {message ? <Text accessibilityRole="alert" style={formStyles.error}>{message}</Text> : null}
-        <Text style={styles.note}>Your receipt photo is sent to OpenRouter to read the items. It is not saved.</Text>
+        <Text style={styles.note}>Your receipt photo is sent to OpenRouter to read the items. PantryShare does not save it.</Text>
       </View>
     </> : null}
 
@@ -137,7 +157,7 @@ export default function Receipt() {
           <Pressable accessibilityRole="checkbox" accessibilityLabel={`Include ${row.name}`} accessibilityState={{ checked: row.selected }}
             onPress={() => updateRow(row.key, { selected: !row.selected })} style={styles.checkHit}>
             <View style={[styles.box, row.selected && styles.boxOn]}>
-              {row.selected ? <Ionicons name="checkmark" size={20} color="#fff" /> : null}
+              {row.selected ? <Ionicons name="checkmark" size={20} color={colors.paper} /> : null}
             </View>
           </Pressable>
           <Text style={styles.emoji}>{row.emoji}</Text>
@@ -164,7 +184,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.border, borderRadius: 16, paddingRight: 12, paddingVertical: 6 },
   rowOff: { opacity: 0.55 },
   checkHit: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingLeft: 6 },
-  box: { width: 28, height: 28, borderRadius: 8, borderWidth: 2, borderColor: colors.green, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  box: { width: 28, height: 28, borderRadius: 8, borderWidth: 2, borderColor: colors.green, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' },
   boxOn: { backgroundColor: colors.green },
   emoji: { fontFamily: fonts.regular, fontSize: 28 },
   rowText: { flex: 1 },

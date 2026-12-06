@@ -60,7 +60,7 @@ export default function Recipes() {
 
     {usable.length === 0 ? <View style={styles.empty}>
       <Text style={styles.emptyTitle}>{profileReady ? 'Nothing to cook with yet.' : 'Loading your profile…'}</Text>
-      <ActionButton label="Go to my kitchen" icon="arrow-forward" onPress={() => router.replace('/inventory')} />
+      <ActionButton label="Go to my kitchen" icon="arrow-forward" onPress={() => router.dismissTo('/inventory')} />
     </View> : <>
       <View style={styles.generate}><ActionButton label={busy ? 'Making recipes…' : recipes.length ? 'Generate new recipes' : 'Generate AI recipes'} icon="sparkles" disabled={busy} onPress={createRecipes} /></View>
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}

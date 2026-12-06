@@ -15,7 +15,7 @@ export default function TabsLayout() {
     headerShown: false,
     tabBarActiveTintColor: colors.green,
     tabBarInactiveTintColor: colors.muted,
-    tabBarStyle: { backgroundColor: '#fff', borderTopColor: colors.border },
+    tabBarStyle: { backgroundColor: colors.paper, borderTopColor: colors.border },
     tabBarLabelStyle: { fontFamily: fonts.bold, fontSize: 12 },
   }}>
     <Tabs.Screen name="leftovers" options={{ title: 'Nearby', tabBarIcon: tabIcon('storefront-outline', 'storefront') }} />
