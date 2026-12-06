@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AddFoodSheet } from '../kitchen/AddFoodSheet';
 import { useCookList } from '../kitchen/cookList';
-import { ItemRow, urgencyColor } from '../kitchen/ItemRow';
+import { cardSpacerStyle, ItemCard, urgencyColor } from '../kitchen/ItemCard';
 import { ShareSheet } from '../kitchen/ShareSheet';
 import { buildCookList, daysUntil, expiryText, groupByUrgency, InventoryItem, LOCATIONS, needsYouSoon, StorageLocation, Urgency } from '../kitchen/logic';
 import { AddDraft, useInventory } from '../kitchen/store';
@@ -114,10 +114,13 @@ export default function Inventory() {
     {GROUPS.map(({ key, title }) => groups[key].length === 0 ? null : <View key={key} style={styles.group}>
       <Text style={[styles.groupTitle, key === 'expired' && { color: colors.danger }]}>{title}</Text>
       <View style={styles.groupItems}>
-        {groups[key].map(item => <ItemRow key={item.id} item={item} highlighted={item.id === highlightId}
-          onShare={() => { if (!item.sharedListingId && daysUntil(item.expiresOn) >= 0) setSheet({ kind: 'share', item }); }}
-          onCook={() => cook([item.id])}
-          onRemove={() => removeItem(item.id)} />)}
+        {pairs(groups[key]).map(pair => <View key={pair[0].id} style={styles.gridRow}>
+          {pair.map(item => <ItemCard key={item.id} item={item} highlighted={item.id === highlightId}
+            onShare={() => { if (!item.sharedListingId && daysUntil(item.expiresOn) >= 0) setSheet({ kind: 'share', item }); }}
+            onCook={() => cook([item.id])}
+            onRemove={() => removeItem(item.id)} />)}
+          {pair.length === 1 ? <View style={cardSpacerStyle} /> : null}
+        </View>)}
       </View>
     </View>)}
 
@@ -131,6 +134,13 @@ export default function Inventory() {
       onAdded={(id, name, expiresOn) => { setSheet(null); setFilter('All'); setHighlightId(id); setNotice(`${name} added — use by ${expiresOn}.`); }} />
     <ShareSheet item={sheet?.kind === 'share' ? sheet.item : null} onClose={() => setSheet(null)} />
   </Page>;
+}
+
+/** Splits a list into rows of two for the card grid. */
+function pairs<T>(list: T[]): T[][] {
+  const rows: T[][] = [];
+  for (let index = 0; index < list.length; index += 2) rows.push(list.slice(index, index + 2));
+  return rows;
 }
 
 function ToolButton({ icon, label, onPress, primary }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; primary?: boolean }) {
@@ -168,6 +178,7 @@ const styles = StyleSheet.create({
   group: { marginTop: 24 },
   groupTitle: { color: colors.ink, fontSize: 22, fontFamily: fonts.black, letterSpacing: -0.5, marginBottom: 12 },
   groupItems: { gap: 12 },
+  gridRow: { flexDirection: 'row', gap: 12 },
   empty: { marginTop: 24, backgroundColor: '#fff', borderRadius: 22, alignItems: 'center', padding: 24, gap: 10 },
   emptyEmoji: { fontFamily: fonts.regular, fontSize: 40 },
   emptyTitle: { color: colors.green, fontSize: 19, fontFamily: fonts.extrabold, marginBottom: 6 },
