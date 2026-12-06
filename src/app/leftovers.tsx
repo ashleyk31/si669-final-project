@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { expiryLabel, Listing, useListings } from '../listings';
 import { colors, fonts } from '../theme';
-import { ActionButton, Eyebrow, Page } from '../ui';
+import { ActionButton, Page } from '../ui';
 
 const categories = ['All', 'My picks', 'Groceries', 'Baking', 'Home-cooked'];
 const sampleEmoji: Record<string, string> = { Groceries: '🍅', Baking: '🥖', 'Home-cooked': '🍲' };
@@ -25,7 +25,7 @@ export default function Leftovers() {
 
   return <Page>
     <View style={styles.headingRow}>
-      <View style={styles.headingCopy}><Eyebrow>FRESH FROM THE COMMUNITY</Eyebrow><Text style={styles.title}>The leftovers table</Text><Text style={styles.subtitle}>Good food, ready for a second home.</Text></View>
+      <View style={styles.headingCopy}><Text accessibilityRole="header" style={styles.title}>Nearby food</Text><Text style={styles.subtitle}>Browse food to pick up or share something of your own.</Text></View>
       <View style={styles.headingIcon}><Text style={{ fontSize: 30 }}>🧺</Text></View>
     </View>
 
@@ -33,12 +33,15 @@ export default function Leftovers() {
     {selectionMessage ? <View accessibilityRole="alert" style={styles.success}><Ionicons name="checkmark-circle" size={24} color={colors.green} /><Text style={styles.selectionMessage}>{selectionMessage}</Text></View> : null}
     {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
 
-    <View style={styles.toolbar}><Text style={styles.count}>{ready ? `${visible.length} ${visible.length === 1 ? 'listing' : 'listings'}` : 'Loading listings…'}</Text><Pressable accessibilityRole="button" onPress={() => router.push('/share')} style={styles.addButton}><Ionicons name="add" size={18} color="#fff" /><Text style={styles.addButtonText}>Share food</Text></Pressable></View>
+    <View style={styles.toolbar}><Text style={styles.count}>{ready ? `${visible.length} ${visible.length === 1 ? 'listing' : 'listings'}` : 'Loading listings…'}</Text><Pressable accessibilityRole="button" accessibilityLabel="Share food" onPress={() => router.push('/share')} style={styles.addButton}><Ionicons name="add" size={18} color="#fff" /><Text style={styles.addButtonText}>Share food</Text></Pressable></View>
     <View style={styles.chips}>{categories.map(item => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: category === item }} onPress={() => { setCategory(item); setSelectionMessage(''); }} style={[styles.chip, category === item && styles.chipSelected]}><Text style={[styles.chipText, category === item && styles.chipTextSelected]}>{item === 'My picks' ? `My picks (${pickedIds.length})` : item}</Text></Pressable>)}</View>
 
     <View style={styles.cards}>{visible.map(item => <ListingCard key={item.id} item={item} picked={pickedIds.includes(item.id)} disabled={!ready || pickBusy} onPick={() => pick(item)} />)}</View>
     {ready && visible.length === 0 ? <View style={styles.empty}><Text style={styles.emptyEmoji}>🌱</Text><Text style={styles.emptyTitle}>{category === 'My picks' ? 'No food picked yet' : 'Nothing in this category yet'}</Text><Text style={styles.emptyCopy}>{category === 'My picks' ? 'Browse the table and pick something you would like.' : 'Be the first to add something good.'}</Text><ActionButton label={category === 'My picks' ? 'Browse all food' : 'Share food'} icon="arrow-forward" onPress={() => category === 'My picks' ? setCategory('All') : router.push('/share')} /></View> : null}
     <View style={styles.bottomNote}><Ionicons name="information-circle-outline" size={18} color={colors.muted} /><Text style={styles.bottomText}>Picking food saves it on this device for your demo. It does not reserve the item for other people. Confirm availability, ingredients, and pickup directly with your neighbor.</Text></View>
+    <Pressable accessibilityRole="button" onPress={() => router.replace('/welcome')} style={styles.aboutLink}>
+      <Text style={styles.chipText}>About PantryShare</Text>
+    </Pressable>
   </Page>;
 }
 
@@ -108,6 +111,7 @@ const styles = StyleSheet.create({
   emptyEmoji: { fontFamily: fonts.regular, fontSize: 40 },
   emptyTitle: { color: colors.green, fontSize: 19, fontFamily: fonts.extrabold },
   emptyCopy: { color: colors.muted, marginBottom: 8 },
+  aboutLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
   bottomNote: { flexDirection: 'row', gap: 8, padding: 16, marginTop: 14 },
   bottomText: { fontFamily: fonts.regular, flex: 1, color: colors.muted, lineHeight: 18, fontSize: 12 },
 });

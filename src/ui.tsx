@@ -33,7 +33,7 @@ export function Eyebrow({ children }: { children: React.ReactNode }) {
 }
 
 export function ActionButton({ label, onPress, icon, secondary = false, disabled = false }: { label: string; onPress: () => void; icon?: keyof typeof Ionicons.glyphMap; secondary?: boolean; disabled?: boolean }) {
-  return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.button, secondary ? styles.secondary : styles.primary, pressed && { opacity: 0.82 }, disabled && { opacity: 0.5 }]}>
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.button, secondary ? styles.secondary : styles.primary, pressed && { opacity: 0.82 }, disabled && { opacity: 0.5 }]}>
     <Text style={[styles.buttonText, secondary && styles.secondaryText]}>{label}</Text>
     {icon ? <Ionicons name={icon} size={18} color={secondary ? colors.green : '#fff'} /> : null}
   </Pressable>;

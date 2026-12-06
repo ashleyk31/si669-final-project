@@ -109,6 +109,11 @@ export default function Inventory() {
       </View>
     </View>)}
 
+    <Pressable accessibilityRole="button" onPress={() => router.replace('/welcome')}
+      style={styles.aboutLink}>
+      <Text style={styles.filterText}>About PantryShare</Text>
+    </Pressable>
+
     <AddFoodSheet visible={sheet?.kind === 'add'} draft={sheet?.kind === 'add' ? sheet.draft : undefined}
       onClose={() => setSheet(null)}
       onAdded={(id, name, expiresOn) => { setSheet(null); setFilter('All'); setHighlightId(id); setNotice(`${name} added — use by ${expiresOn}.`); }} />
@@ -124,6 +129,7 @@ function ToolButton({ icon, label, onPress, primary }: { icon: keyof typeof Ioni
 }
 
 const styles = StyleSheet.create({
+  aboutLink: { minHeight: 44, marginTop: 18, justifyContent: 'center', alignItems: 'center' },
   actionRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
   tool: { flex: 1, minHeight: 72, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 6 },
   toolPrimary: { backgroundColor: colors.green, borderColor: colors.green },

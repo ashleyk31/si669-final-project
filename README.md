@@ -1,12 +1,16 @@
-# PantryShare — leftovers sharing prototype
+# PantryShare
 
-PantryShare helps neighbors share groceries, baking ingredients, and cooked food before they expire. This repository currently contains **my three-page sharing flow** for the group project:
+PantryShare helps neighbors use groceries they already have and share extra ingredients or cooked meals. My Kitchen tracks food and use-by estimates. The leftovers dashboard lets people post food and save picks on their device.
 
-1. **Welcome** (`/`) — introduces PantryShare and links to posting and the dashboard.
-2. **Share food** (`/share`) — records a food name, amount, category, expiration date, pickup area, optional notes, and an optional photo.
-3. **Leftovers dashboard** (`/leftovers`) — shows all listings together, with category filters and a **Pick for pickup** action. **My picks** collects selected food. A successful post opens this page with a confirmation message.
+## First visit
 
-The broader group's ingredient photo and AI recipe generator are outside this slice and are not presented as implemented here.
+The welcome screen explains PantryShare in one sentence. **Browse nearby food** opens the local listings, where **Share food** lets someone offer extra groceries or meals. Returning users go straight to the listings. **About PantryShare** in Nearby food and My Kitchen reopens the welcome screen.
+
+## Why the welcome starts with sharing
+
+Students can open PantryShare with food to give away or while looking for something to eat. The welcome names both uses and sends everyone directly to the listings, where both actions are available. The recipe generator on this branch is still a teammate integration point.
+
+The initial research included a campus sharing study that identified pickup access and trust as barriers, a U.S. survey of young adults’ food-saving habits, and Google’s APM guidance on choosing a user need and weighing trade-offs. Our proposed first-use check is to ask a student what PantryShare does and where they would go to find or offer food. [Campus sharing study](https://pure.coventry.ac.uk/ws/files/11039388/Consumer_food_waste_behaviour_in_universities.pdf) · [U.S. young-adult study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12538431/) · [Google APM guidance](https://www.google.com/about/careers/applications/stories/apm-application-process/)
 
 ## Run locally
 
@@ -21,7 +25,7 @@ Open the Expo Go QR code on a phone, or press `w` for the browser. You can also 
 
 ## Demo path
 
-Start on the welcome page → tap **I have leftovers** → enter a name, amount, future expiration date (`YYYY-MM-DD`), and pickup area → optionally choose a photo and add notes → tap **Post to leftovers** → see the new item at the top of the dashboard. Tap **Pick for pickup** on any available listing → open **My picks** to review it → tap the picked button again to remove it. From the welcome page, **Browse leftovers** and the header's **Leftovers** link go straight to the dashboard.
+From **Nearby food**, tap **Share food** → enter a name, amount, future expiration date (`YYYY-MM-DD`), and pickup area → optionally choose a photo and add notes → tap **Post to leftovers** → see the new item at the top of the dashboard. Tap **Pick for pickup** on any available listing → open **My picks** to review it → tap the picked button again to remove it.
 
 Three sample listings give the dashboard something to show immediately. They are labeled internally as sample data and remain available after a restart. New posts and My picks are saved on the device using AsyncStorage. Photos selected from the library are compressed and saved with the listing as a data URI, so large photos may hit device storage limits; the form reports a save error if that happens. This is a local prototype: listings and picks are **not** synced between users or uploaded to a server. Picking an item does not reserve it for others, and pickup arrangements are not implemented.
 
