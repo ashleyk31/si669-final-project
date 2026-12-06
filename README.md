@@ -1,53 +1,52 @@
 # PantryShare
 
-PantryShare helps neighbors use groceries they already have and share extra ingredients or cooked meals. My Kitchen tracks food and use-by estimates. The leftovers dashboard lets people post food and save picks on their device.
-
-## First visit
-
-The welcome screen explains PantryShare in one sentence. First-time visitors then see a short setup screen for a name, food preferences, and allergens; they may skip it. The profile can be edited later from the header. Returning users go straight to the listings. **About PantryShare** in Nearby food and My Kitchen reopens the welcome screen.
-
-## Why the welcome starts with sharing
-
-Students can open PantryShare with food to give away or while looking for something to eat. The welcome names both uses and leads to the listings after setup, where both actions are available.
-
-The initial research included a campus sharing study that identified pickup access and trust as barriers, a U.S. survey of young adults’ food-saving habits, and Google’s APM guidance on choosing a user need and weighing trade-offs. Our proposed first-use check is to ask a student what PantryShare does and where they would go to find or offer food. [Campus sharing study](https://pure.coventry.ac.uk/ws/files/11039388/Consumer_food_waste_behaviour_in_universities.pdf) · [U.S. young-adult study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12538431/) · [Google APM guidance](https://www.google.com/about/careers/applications/stories/apm-application-process/)
+PantryShare is an Expo / React Native app built with Expo Router and TypeScript for tracking food at home, finding recipe ideas, and sharing extra groceries or meals with neighbors. It is a local prototype: community listings and pickup picks are visible only on the device where they were created.
 
 ## Run locally
 
-This is an Expo / React Native app using Expo Router and TypeScript. With Node.js installed:
+Install Node.js, then run:
 
 ```bash
 npm install
 npm start
 ```
 
-Open the Expo Go QR code on a phone, or press `w` for the browser. You can also run `npm run ios`, `npm run android`, or `npm run web`. Run `npm run typecheck` for a TypeScript check.
+Scan the Expo QR code with Expo Go, or press `w` to open the web app. You can also run `npm run ios`, `npm run android`, or `npm run web`. The camera barcode scanner needs camera permission and a supported device; barcode numbers can also be entered by hand.
 
-## AI recipes
-
-The recipe screen uses the Week 9 starter's OpenRouter chat API pattern with the NVIDIA Nemotron model. Copy `.env.example` to `.env`, add your own OpenRouter key, and restart Expo:
+AI recipe generation is optional. To enable it, create a `.env` file in the project root with your own OpenRouter API key, then restart Expo:
 
 ```dotenv
 EXPO_PUBLIC_OPENROUTER_API_KEY=your-openrouter-key
 EXPO_PUBLIC_OPENROUTER_MODEL=nvidia/nemotron-3-ultra-550b-a55b:free
 ```
 
-The app shows a clear error if the key is missing, rejected, or rate limited. It sends the selected foods, food preferences, and allergens to OpenRouter only when **Generate AI recipes** is pressed. The `EXPO_PUBLIC_` key is bundled into the client app, so this configuration is for a class prototype; a production app would send requests through a backend. The model may change availability or pricing on OpenRouter.
+The model setting is optional; the value above is the app's default. OpenRouter model access, availability, and pricing can change. The `EXPO_PUBLIC_` key is bundled into the client app, so this setup is suitable only for a class prototype. A deployed app would keep the key on a server.
 
-The recipe screen also lets you search for a missing ingredient directly. When a generated recipe lacks an ingredient, the screen searches current listings for a matching name and offers **Reserve for pickup**. This uses the same local saved picks as **My picks** and does not reserve food for other people. Confirm pickup with the neighbor.
+## Explore the app
 
-The allergy filter hides listings with a matching name, note, or declared allergen, and hides listings without allergen details while the filter is enabled. It cannot prove food is safe: declarations may be incomplete and cross-contact is not checked. Confirm ingredients directly before eating.
+1. On first launch, read the welcome screen and save or skip the optional profile setup. Returning users open directly on **Nearby food**. Use **Profile** to edit your name, food preferences, allergens, and allergy filter.
+2. Browse the three sample listings in **Nearby food**. Filter by category, tap **Pick for pickup**, and open **My picks** to review or remove a pick. To post your own listing, tap **Share food**, enter an amount, use-by date, pickup area, and optional photo, notes, and known allergens.
+3. Open **My Kitchen** from the header. It starts with sample food grouped by use-by urgency and can be filtered by fridge, freezer, or pantry. Tap **Add food** to enter an item; the app suggests a food type, storage location, and use-by estimate that you can change. Tap **Scan barcode** to scan or type a code, then review the prefilled Add food form. **Scan receipt** currently shows a coming-soon message.
+4. From a kitchen item, tap **Share** to choose an amount and pickup area, review the confirmation, and add it to Nearby food. You can also tap **Cook**, or **Cook these + neighbors' food** on the urgent-food card, to bring your food and eligible nearby listings to **Recipe ideas**.
+5. On **Recipe ideas**, generate one or two AI recipes, search listings for an ingredient, or use a suggested missing ingredient to find a nearby listing. **Reserve for pickup** saves the same local pick shown in **My picks**; it does not hold food for anyone else.
 
-## Demo path
+## Data and external services
 
-From **Nearby food**, tap **Share food** → enter a name, amount, future expiration date (`YYYY-MM-DD`), and pickup area → optionally choose a photo and add notes → tap **Post to leftovers** → see the new item at the top of the dashboard. Tap **Pick for pickup** on any available listing → open **My picks** to review it → tap the picked button again to remove it.
+- Profile, kitchen items, listings, and picks are saved with AsyncStorage on this device. The initial kitchen and three sample listings make the demo usable immediately. Posts and picks do not sync between devices or users, and the app does not arrange pickup. Confirm availability and pickup directly with the neighbor.
+- Barcode lookup checks two built-in demo codes (`0000000000017` for black beans and `0000000000024` for crushed tomatoes) first, then queries [Open Food Facts](https://world.openfoodfacts.org/) for product name and quantity. If a product is missing or lookup fails, the Add food form opens for manual entry. Shelf-life estimates are approximate, based on USDA FoodKeeper guidance; check package labels and food condition.
+- **Generate AI recipes** sends the available food names, amounts, sources, profile food preferences, and allergens to OpenRouter when pressed. The app checks returned recipes against profile allergens, but AI output can be inaccurate. Check all ingredients before cooking.
+- When the allergy filter is enabled, Nearby food hides listings whose name, notes, or declared allergens match your allergens, as well as listings without allergen details. Recipe ingredients are filtered too. These checks cannot detect undeclared ingredients or cross-contact; confirm food safety directly.
+- Listing photos selected from the photo library are compressed and stored as data URIs with the local listing. Large photos may exceed device storage limits; the app reports a save error if that happens.
 
-Three sample listings give the dashboard something to show immediately. They are labeled internally as sample data and remain available after a restart. New posts, profile settings, and My picks are saved on the device using AsyncStorage. Photos selected from the library are compressed and saved with the listing as a data URI, so large photos may hit device storage limits; the form reports a save error if that happens. This is a local prototype: listings and picks are **not** synced between users or uploaded to a server. Picking or reserving an item does not reserve it for others, and pickup arrangements are not implemented.
+## Checks
 
-## Connections to SI 669 class work
+```bash
+npm run typecheck
+npm test
+```
 
-- **`../669-Image-and-Camera-Tour`** informed the system photo-picker flow and handling a canceled selection. This prototype uses photo library selection, without adding a camera screen.
-- **`../Week-10-Starter`** informed the Expo Router screen structure and AsyncStorage-backed saved state.
-- **`../Week-6-starter`** informed the approach of keeping screen routes small and separating shared state from UI.
+## Project context
 
-The files above are neighboring assignments in the `si669` directory. This project is its own app; it does not import their code at runtime.
+This project draws on a [campus food-sharing study](https://pure.coventry.ac.uk/ws/files/11039388/Consumer_food_waste_behaviour_in_universities.pdf) about pickup access and trust, a [U.S. study of young adults' food-saving habits](https://pmc.ncbi.nlm.nih.gov/articles/PMC12538431/), and [Google's APM guidance](https://www.google.com/about/careers/applications/stories/apm-application-process/) on prioritizing user needs. A useful first-visit check is to ask a student what PantryShare does and where they would find or offer food.
+
+The photo picker, Expo Router structure, and local state patterns were informed by neighboring SI 669 assignments (`../669-Image-and-Camera-Tour`, `../Week-10-Starter`, and `../Week-6-starter`). PantryShare does not import their code at runtime.
