@@ -58,9 +58,12 @@ export default function Inventory() {
   const visible = items.filter(item => filter === 'All' || item.location === filter);
   const groups = groupByUrgency(visible);
 
+  const hasMyAllergen = (item: InventoryItem) => profileReady && profile.hideAllergens && mentionsAllergen(item.name, profile.allergens);
+  const soonSafe = soon.filter(item => !hasMyAllergen(item));
+
   function cook(focusIds: string[]) {
     if (!profileReady) { setNotice('Loading your food preferences. Try again in a moment.'); return; }
-    const safeItems = profile.hideAllergens ? items.filter(item => !mentionsAllergen(item.name, profile.allergens)) : items;
+    const safeItems = items.filter(item => !hasMyAllergen(item));
     const safeListings = listings.filter(listing => listingPassesAllergyFilter(listing, profile));
     setEntries(buildCookList(safeItems, safeListings, focusIds));
     router.push('/recipes');
@@ -83,11 +86,14 @@ export default function Inventory() {
       <View style={styles.soonChips}>
         {soon.slice(0, 3).map(item => <View key={item.id} style={styles.soonChip}>
           <Text style={styles.soonChipEmoji}>{item.emoji}</Text>
-          <Text style={styles.soonChipName}>{item.name}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.soonChipName}>{item.name}</Text>
+            {hasMyAllergen(item) ? <Text style={styles.soonChipAllergen}>Your allergen · share it instead</Text> : null}
+          </View>
           <Text style={[styles.soonChipWhen, { color: urgencyColor(daysUntil(item.expiresOn)) }]}>{expiryText(item.expiresOn)}</Text>
         </View>)}
       </View>
-      <Pressable accessibilityRole="button" onPress={() => cook(soon.map(item => item.id))} style={({ pressed }) => [styles.soonButton, pressed && { opacity: 0.85 }]}>
+      <Pressable accessibilityRole="button" onPress={() => cook(soonSafe.map(item => item.id))} style={({ pressed }) => [styles.soonButton, pressed && { opacity: 0.85 }]}>
         <Ionicons name="sparkles" size={18} color="#fff" />
         <Text style={styles.soonButtonText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>Cook these + neighbors' food</Text>
       </Pressable>
@@ -149,7 +155,8 @@ const styles = StyleSheet.create({
   soonChips: { gap: 8 },
   soonChip: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.background, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10 },
   soonChipEmoji: { fontFamily: fonts.regular, fontSize: 22 },
-  soonChipName: { flex: 1, color: colors.ink, fontSize: 18, fontFamily: fonts.extrabold },
+  soonChipName: { color: colors.ink, fontSize: 18, fontFamily: fonts.extrabold },
+  soonChipAllergen: { color: colors.muted, fontSize: 13, fontFamily: fonts.semibold, marginTop: 2 },
   soonChipWhen: { fontSize: 15, fontFamily: fonts.black },
   soonButton: { backgroundColor: colors.green, borderRadius: 16, minHeight: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, paddingHorizontal: 14 },
   soonButtonText: { color: '#fff', fontSize: 16, fontFamily: fonts.extrabold, textAlign: 'center', flexShrink: 1 },
