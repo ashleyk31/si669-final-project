@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useListings } from '../listings';
+import { parseAllergens } from '../profile';
 import { colors, fonts } from '../theme';
 import { ActionButton, Eyebrow, Page } from '../ui';
 
@@ -26,6 +27,7 @@ export default function Share() {
   const [expiresOn, setExpiresOn] = useState('');
   const [location, setLocation] = useState('');
   const [notes, setNotes] = useState('');
+  const [allergens, setAllergens] = useState('');
   const [imageUri, setImageUri] = useState<string | undefined>();
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -57,13 +59,13 @@ export default function Share() {
     }
     setBusy(true);
     setMessage('');
-    const saved = await addListing({ name: name.trim(), quantity: quantity.trim(), category, expiresOn: expiresOn.trim(), location: location.trim(), notes: notes.trim(), imageUri });
+    const knownAllergens = allergens.trim().toLowerCase() === 'none' ? [] : allergens.trim() ? parseAllergens(allergens) : undefined;
+    const saved = await addListing({ name: name.trim(), quantity: quantity.trim(), category, expiresOn: expiresOn.trim(), location: location.trim(), notes: notes.trim(), allergens: knownAllergens, imageUri });
     setBusy(false);
     if (saved) router.replace('/leftovers?posted=1');
   }
 
-  return <Page>
-    <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.back}><Ionicons name="arrow-back" size={18} color={colors.green} /><Text style={styles.backText}>Back</Text></Pressable>
+  return <Page backTo="/leftovers">
     <Eyebrow>FROM YOUR KITCHEN TO THE COMMUNITY</Eyebrow>
     <Text style={styles.title}>Share something good.</Text>
     <Text style={styles.subtitle}>Tell neighbors what you have and when it’s best enjoyed.</Text>
@@ -82,6 +84,7 @@ export default function Share() {
       <Field label="Expires on" value={expiresOn} onChangeText={setExpiresOn} placeholder="YYYY-MM-DD" keyboardType="numbers-and-punctuation" helper="Use the date on the package, or your best safe estimate." />
       <Field label="Pickup area" value={location} onChangeText={setLocation} placeholder="e.g. Kerrytown, Ann Arbor" helper="A neighborhood is enough. Share an exact address privately." />
       <Field label="Anything neighbors should know?" value={notes} onChangeText={setNotes} placeholder="Ingredients, allergens, storage, pickup notes..." multiline optional />
+      <Field label="Known allergens" value={allergens} onChangeText={setAllergens} placeholder="e.g. wheat, milk — or none" helper="Separate allergens with commas. Leave blank if you do not know." optional />
     </View>
     {message || storageError ? <Text accessibilityRole="alert" style={styles.error}>{message || storageError}</Text> : null}
     <View style={styles.submit}><ActionButton label={busy ? 'Posting…' : 'Post to leftovers'} icon="arrow-forward" disabled={busy || !ready} onPress={submit} /></View>
@@ -94,8 +97,6 @@ function Field({ label, value, onChangeText, placeholder, helper, optional, mult
 }
 
 const styles = StyleSheet.create({
-  back: { marginTop: 6, marginBottom: 28, flexDirection: 'row', alignItems: 'center', gap: 7 },
-  backText: { color: colors.green, fontFamily: fonts.bold, fontSize: 14 },
   title: { fontSize: 38, fontFamily: fonts.black, color: colors.green, letterSpacing: -1.8, marginTop: 10 },
   subtitle: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 23, color: colors.muted, marginTop: 8, marginBottom: 28 },
   label: { color: colors.ink, fontSize: 15, fontFamily: fonts.extrabold, marginBottom: 9 },

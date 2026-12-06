@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { CookListProvider } from '../kitchen/cookList';
 import { InventoryProvider } from '../kitchen/store';
 import { ListingsProvider } from '../listings';
+import { ProfileProvider } from '../profile';
 import { colors } from '../theme';
 
 export default function RootLayout() {
@@ -11,12 +12,12 @@ export default function RootLayout() {
   // Wait for Inter so text doesn't flash in the system font; if loading fails, carry on with the fallback.
   if (!fontsLoaded && !fontError) return null;
 
-  return <ListingsProvider>
+  return <ProfileProvider><ListingsProvider>
     <InventoryProvider>
       <CookListProvider>
         <StatusBar style="dark" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
       </CookListProvider>
     </InventoryProvider>
-  </ListingsProvider>;
+  </ListingsProvider></ProfileProvider>;
 }

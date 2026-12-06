@@ -25,6 +25,7 @@ export type CookEntry = {
   source: 'mine' | 'neighbor';
   pickupArea?: string;
   focus: boolean;
+  allergens?: string[];
 };
 
 const DAY_MS = 86400000;
@@ -119,7 +120,7 @@ export function buildCookList(items: InventoryItem[], listings: Listing[], focus
     .sort((a, b) => Number(b.focus) - Number(a.focus));
   const neighbors: CookEntry[] = listings
     .filter(listing => !listing.fromInventoryId && daysUntil(listing.expiresOn, today) >= 0)
-    .map(listing => ({ name: listing.name, quantity: listing.quantity, source: 'neighbor' as const, pickupArea: listing.location, focus: false }));
+    .map(listing => ({ name: listing.name, quantity: listing.quantity, source: 'neighbor' as const, pickupArea: listing.location, focus: false, ...(listing.allergens ? { allergens: listing.allergens } : {}) }));
   return [...mine, ...neighbors];
 }
 

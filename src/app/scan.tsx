@@ -44,10 +44,7 @@ export default function Scan() {
     lookUp(code);
   }
 
-  return <Page>
-    <Pressable accessibilityRole="button" onPress={() => router.canGoBack() ? router.back() : router.replace('/inventory')} style={styles.back}>
-      <Ionicons name="arrow-back" size={18} color={colors.green} /><Text style={styles.backText}>Back</Text>
-    </Pressable>
+  return <Page backTo="/inventory">
     <Eyebrow>ADD FOOD</Eyebrow>
     <Text style={styles.title}>Scan a barcode</Text>
 
@@ -79,8 +76,6 @@ export default function Scan() {
 }
 
 const styles = StyleSheet.create({
-  back: { marginTop: 6, marginBottom: 22, flexDirection: 'row', alignItems: 'center', gap: 7 },
-  backText: { color: colors.green, fontFamily: fonts.bold, fontSize: 15 },
   title: { fontSize: 36, fontFamily: fonts.black, color: colors.green, letterSpacing: -1.6, marginTop: 8, marginBottom: 18 },
   frame: { height: 300, borderRadius: 26, overflow: 'hidden', backgroundColor: colors.greenSoft, borderWidth: 3, borderColor: colors.green, alignItems: 'center', justifyContent: 'center' },
   permission: { alignItems: 'center', gap: 14, padding: 20 },

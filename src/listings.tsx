@@ -9,6 +9,7 @@ export type Listing = {
   expiresOn: string;
   location: string;
   notes: string;
+  allergens?: string[];
   imageUri?: string;
   createdAt: number;
   sample?: boolean;
@@ -28,9 +29,9 @@ function dateInDays(days: number) {
 }
 
 const samples: Listing[] = [
-  { id: 'sample-1', name: 'Fresh garden tomatoes', quantity: 'About 2 lbs', category: 'Groceries', expiresOn: dateInDays(3), location: 'Kerrytown', notes: 'Picked this week. Great for sauce or salad.', createdAt: 1, sample: true },
-  { id: 'sample-2', name: 'Homemade veggie soup', quantity: '2 servings', category: 'Home-cooked', expiresOn: dateInDays(2), location: 'Old West Side', notes: 'Contains celery. Packed in sealed containers.', createdAt: 2, sample: true },
-  { id: 'sample-3', name: 'Extra bread flour', quantity: '1 unopened bag', category: 'Baking', expiresOn: dateInDays(15), location: 'Downtown', notes: 'Happy to share with a neighbor who bakes.', createdAt: 3, sample: true },
+  { id: 'sample-1', name: 'Fresh garden tomatoes', quantity: 'About 2 lbs', category: 'Groceries', expiresOn: dateInDays(3), location: 'Kerrytown', notes: 'Picked this week. Great for sauce or salad.', allergens: [], createdAt: 1, sample: true },
+  { id: 'sample-2', name: 'Homemade veggie soup', quantity: '2 servings', category: 'Home-cooked', expiresOn: dateInDays(2), location: 'Old West Side', notes: 'Contains celery. Packed in sealed containers.', allergens: ['celery'], createdAt: 2, sample: true },
+  { id: 'sample-3', name: 'Extra bread flour', quantity: '1 unopened bag', category: 'Baking', expiresOn: dateInDays(15), location: 'Downtown', notes: 'Happy to share with a neighbor who bakes.', allergens: ['wheat'], createdAt: 3, sample: true },
 ];
 
 type ListingsContextValue = {

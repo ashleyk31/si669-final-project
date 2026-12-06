@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { finishWelcome } from '../onboarding/firstVisit';
+import { hasSeenWelcome } from '../onboarding/firstVisit';
 import { colors, fonts } from '../theme';
 import { ActionButton } from '../ui';
 
@@ -16,8 +16,8 @@ export default function Welcome() {
     if (pressed.current) return;
     pressed.current = true;
     setOpening(true);
-    await finishWelcome();
-    router.replace('/leftovers');
+    if (await hasSeenWelcome()) router.replace('/leftovers');
+    else router.replace('/setup');
   }
 
   return <SafeAreaView style={styles.safe}>

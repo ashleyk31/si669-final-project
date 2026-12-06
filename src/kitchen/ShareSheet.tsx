@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useListings } from '../listings';
+import { parseAllergens } from '../profile';
 import { colors, fonts } from '../theme';
 import { ActionButton } from '../ui';
 import { Field, formStyles } from './formParts';
@@ -26,6 +27,7 @@ export function ShareSheet({ item, onClose }: { item: InventoryItem | null; onCl
   const [amount, setAmount] = useState('');
   const [pickupArea, setPickupArea] = useState('');
   const [notes, setNotes] = useState('');
+  const [allergens, setAllergens] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -35,6 +37,7 @@ export function ShareSheet({ item, onClose }: { item: InventoryItem | null; onCl
     setAmount(item.quantity);
     setPickupArea('');
     setNotes('');
+    setAllergens('');
     setMessage('');
     setBusy(false);
   }, [item]);
@@ -54,6 +57,7 @@ export function ShareSheet({ item, onClose }: { item: InventoryItem | null; onCl
     const listingId = await addListing({
       name: item.name, quantity: amount.trim(), category: listingCategory(item.foodType), expiresOn: item.expiresOn,
       location: pickupArea.trim(), notes: notes.trim(), fromInventoryId: item.id, emoji: item.emoji,
+      allergens: allergens.trim().toLowerCase() === 'none' ? [] : allergens.trim() ? parseAllergens(allergens) : undefined,
     });
     if (!listingId) {
       setBusy(false);
@@ -80,6 +84,7 @@ export function ShareSheet({ item, onClose }: { item: InventoryItem | null; onCl
       <Field label="How much are you sharing?" value={amount} onChangeText={setAmount} placeholder="e.g. Half a bag" />
       <Field label="Pickup area" value={pickupArea} onChangeText={setPickupArea} placeholder="e.g. Kerrytown, Ann Arbor" helper="A neighborhood is enough. Share an exact address privately." />
       <Field label="Anything neighbors should know?" value={notes} onChangeText={setNotes} placeholder="Allergens, storage, pickup times..." multiline optional />
+      <Field label="Known allergens" value={allergens} onChangeText={setAllergens} placeholder="e.g. wheat, milk — or none" helper="Separate allergens with commas. Leave blank if you do not know." optional />
       {message ? <Text accessibilityRole="alert" style={formStyles.error}>{message}</Text> : null}
       <ActionButton label="Share with neighbors" icon="share-social-outline" onPress={review} />
     </> : null}

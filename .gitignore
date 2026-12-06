@@ -6,3 +6,6 @@ expo-env.d.ts
 *.tsbuildinfo
 .DS_Store
 npm-debug.log*
+.env
+.env.*
+!.env.example

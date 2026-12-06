@@ -9,6 +9,8 @@ import { ShareSheet } from '../kitchen/ShareSheet';
 import { buildCookList, daysUntil, expiryText, groupByUrgency, InventoryItem, LOCATIONS, needsYouSoon, StorageLocation, Urgency } from '../kitchen/logic';
 import { AddDraft, useInventory } from '../kitchen/store';
 import { useListings } from '../listings';
+import { mentionsAllergen, useProfile } from '../profile';
+import { listingPassesAllergyFilter } from '../profile/logic';
 import { colors, fonts } from '../theme';
 import { ActionButton, Page } from '../ui';
 
@@ -25,6 +27,7 @@ const GROUPS: { key: Urgency; title: string }[] = [
 export default function Inventory() {
   const { items, error, removeItem, draft, setDraft } = useInventory();
   const { listings } = useListings();
+  const { profile, ready: profileReady } = useProfile();
   const { setEntries } = useCookList();
   const [filter, setFilter] = useState<Filter>('All');
   const [sheet, setSheet] = useState<SheetState>(null);
@@ -56,11 +59,14 @@ export default function Inventory() {
   const groups = groupByUrgency(visible);
 
   function cook(focusIds: string[]) {
-    setEntries(buildCookList(items, listings, focusIds));
+    if (!profileReady) { setNotice('Loading your food preferences. Try again in a moment.'); return; }
+    const safeItems = profile.hideAllergens ? items.filter(item => !mentionsAllergen(item.name, profile.allergens)) : items;
+    const safeListings = listings.filter(listing => listingPassesAllergyFilter(listing, profile));
+    setEntries(buildCookList(safeItems, safeListings, focusIds));
     router.push('/recipes');
   }
 
-  return <Page>
+  return <Page backTo="/leftovers">
     <View style={styles.actionRow}>
       <ToolButton icon="add" label="Add food" primary onPress={() => setSheet({ kind: 'add' })} />
       <ToolButton icon="barcode-outline" label="Scan barcode" onPress={() => router.push('/scan')} />
