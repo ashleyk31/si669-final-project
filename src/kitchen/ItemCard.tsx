@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fonts } from '../theme';
+import { foodPhoto } from './foodPhotos';
 import { daysUntil, expiryText, freshness, InventoryItem } from './logic';
 
 // Two colors only: red when food needs eating today or tomorrow, the theme green otherwise.
@@ -26,14 +27,17 @@ export function ItemCard({ item, onShare, onCook, onRemove, highlighted }: Props
   const expired = daysLeft < 0;
   const color = urgencyColor(daysLeft);
   const fill = freshness(item);
+  const photo = foodPhoto(item.name, item.foodType);
 
   return <View style={[styles.card, highlighted && styles.highlighted]}>
     <View style={styles.picture}>
+      {photo
+        ? <Image source={photo} style={styles.photo} resizeMode="cover" accessibilityIgnoresInvertColors />
+        : <Text style={styles.emoji}>{item.emoji}</Text>}
       <View style={[styles.badge, { backgroundColor: daysLeft <= 1 ? '#F7E6E1' : '#fff' }]}>
         <Text style={[styles.badgeText, { color }]} numberOfLines={1}>{expiryText(item.expiresOn)}</Text>
       </View>
       {item.sharedListingId ? <View style={styles.sharedDot} accessibilityLabel="On the community table"><Ionicons name="people" size={15} color={colors.green} /></View> : null}
-      <Text style={styles.emoji}>{item.emoji}</Text>
     </View>
 
     <Text style={styles.name} numberOfLines={2}>{item.name}</Text>
@@ -64,7 +68,8 @@ function CardButton({ label, onPress, accessibilityLabel, primary }: { label: st
 const styles = StyleSheet.create({
   card: { flex: 1, backgroundColor: colors.paper, borderRadius: 22, borderWidth: 1, borderColor: colors.border, padding: 10, gap: 6 },
   highlighted: { borderColor: colors.green, borderWidth: 2 },
-  picture: { height: 108, borderRadius: 16, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', paddingTop: 20, marginBottom: 4 },
+  picture: { height: 108, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', paddingTop: 20, marginBottom: 4 },
+  photo: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   emoji: { fontFamily: fonts.regular, fontSize: 46 },
   badge: { position: 'absolute', top: 8, left: 8, maxWidth: '75%', borderRadius: 9, paddingHorizontal: 8, paddingVertical: 4 },
   badgeText: { fontSize: 12, fontFamily: fonts.black },
