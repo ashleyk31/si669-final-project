@@ -71,7 +71,7 @@ function ListingCard({ item, picked, disabled, onPick }: { item: Listing; picked
 const styles = StyleSheet.create({
   headingRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 29, marginBottom: 26, gap: 10 },
   headingCopy: { flex: 1 },
-  title: { color: colors.green, fontSize: 36, lineHeight: 39, letterSpacing: -1.6, fontFamily: fonts.black, marginTop: 9 },
+  title: { color: colors.green, fontSize: 36, lineHeight: 39, letterSpacing: -0.6, fontFamily: fonts.black, marginTop: 9 },
   subtitle: { fontFamily: fonts.regular, color: colors.muted, fontSize: 15, marginTop: 10 },
   headingIcon: { width: 66, height: 66, borderRadius: 21, backgroundColor: colors.orangeSoft, justifyContent: 'center', alignItems: 'center' },
   success: { backgroundColor: colors.greenSoft, borderRadius: 17, padding: 16, flexDirection: 'row', gap: 11, marginBottom: 20 },
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   badgeText: { color: colors.green, fontSize: 11, fontFamily: fonts.extrabold },
   cardBody: { padding: 18 },
   nameRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 9 },
-  name: { flex: 1, color: colors.ink, fontFamily: fonts.black, fontSize: 20, letterSpacing: -0.4 },
+  name: { flex: 1, color: colors.ink, fontFamily: fonts.black, fontSize: 20, letterSpacing: -0.2 },
   expiry: { backgroundColor: colors.orangeSoft, borderRadius: 9, paddingHorizontal: 9, paddingVertical: 6 },
   expiryText: { color: '#925A2C', fontFamily: fonts.extrabold, fontSize: 11 },
   expired: { backgroundColor: '#F8E5E0' },

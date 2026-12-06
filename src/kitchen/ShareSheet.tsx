@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   summaryMeta: { color: colors.muted, fontSize: 14, marginTop: 3, fontFamily: fonts.semibold },
   confirm: { alignItems: 'stretch', gap: 14, paddingTop: 6 },
   confirmIcon: { alignSelf: 'center', width: 70, height: 70, borderRadius: 35, backgroundColor: colors.greenSoft, alignItems: 'center', justifyContent: 'center' },
-  confirmTitle: { color: colors.green, fontSize: 24, fontFamily: fonts.black, textAlign: 'center', letterSpacing: -0.5 },
+  confirmTitle: { color: colors.green, fontSize: 24, fontFamily: fonts.black, textAlign: 'center', letterSpacing: -0.2 },
   confirmBody: { fontFamily: fonts.regular, color: colors.muted, fontSize: 16, lineHeight: 23, textAlign: 'center' },
   confirmDetail: { color: colors.ink, fontSize: 16, fontFamily: fonts.extrabold, textAlign: 'center' },
   confirmButtons: { flexDirection: 'row', gap: 10, marginTop: 6 },

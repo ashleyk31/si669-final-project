@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
   badge: { position: 'absolute', top: 8, left: 8, maxWidth: '75%', borderRadius: 9, paddingHorizontal: 8, paddingVertical: 4 },
   badgeText: { fontSize: 12, fontFamily: fonts.black },
   sharedDot: { position: 'absolute', top: 8, right: 8, width: 26, height: 26, borderRadius: 13, backgroundColor: colors.greenSoft, alignItems: 'center', justifyContent: 'center' },
-  name: { color: colors.ink, fontSize: 17, fontFamily: fonts.black, letterSpacing: -0.3, paddingHorizontal: 4 },
+  name: { color: colors.ink, fontSize: 17, fontFamily: fonts.black, letterSpacing: -0.2, paddingHorizontal: 4 },
   meta: { color: colors.muted, fontSize: 13, fontFamily: fonts.semibold, paddingHorizontal: 4 },
   track: { height: 6, borderRadius: 3, backgroundColor: '#EDEFE7', overflow: 'hidden', marginHorizontal: 4, marginTop: 2 },
   fill: { height: '100%', borderRadius: 3 },

@@ -97,7 +97,7 @@ function Field({ label, value, onChangeText, placeholder, helper, optional, mult
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 38, fontFamily: fonts.black, color: colors.green, letterSpacing: -1.8, marginTop: 10 },
+  title: { fontSize: 38, fontFamily: fonts.black, color: colors.green, letterSpacing: -0.6, marginTop: 10 },
   subtitle: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 23, color: colors.muted, marginTop: 8, marginBottom: 28 },
   label: { color: colors.ink, fontSize: 15, fontFamily: fonts.extrabold, marginBottom: 9 },
   optional: { color: colors.muted, fontFamily: fonts.medium, fontSize: 12 },

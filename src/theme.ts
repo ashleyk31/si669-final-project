@@ -11,12 +11,16 @@ export const colors = {
   danger: '#9E4D3A',
 };
 
-/** Inter, loaded in app/_layout.tsx. Use these instead of fontWeight so phones get the right weight. */
+/**
+ * Inter, loaded in app/_layout.tsx. Use these instead of fontWeight so phones get the right weight.
+ * The names are roles, not exact weights: each sits one step lighter than its name so headings stay calm.
+ * black = headings (700), extrabold/bold = names and buttons (600), semibold/medium = supporting text (500).
+ */
 export const fonts = {
   regular: 'Inter_400Regular',
   medium: 'Inter_500Medium',
-  semibold: 'Inter_600SemiBold',
-  bold: 'Inter_700Bold',
-  extrabold: 'Inter_800ExtraBold',
-  black: 'Inter_900Black',
+  semibold: 'Inter_500Medium',
+  bold: 'Inter_600SemiBold',
+  extrabold: 'Inter_600SemiBold',
+  black: 'Inter_700Bold',
 };

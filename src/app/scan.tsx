@@ -76,7 +76,7 @@ export default function Scan() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 36, fontFamily: fonts.black, color: colors.green, letterSpacing: -1.6, marginTop: 8, marginBottom: 18 },
+  title: { fontSize: 36, fontFamily: fonts.black, color: colors.green, letterSpacing: -0.6, marginTop: 8, marginBottom: 18 },
   frame: { height: 300, borderRadius: 26, overflow: 'hidden', backgroundColor: colors.greenSoft, borderWidth: 3, borderColor: colors.green, alignItems: 'center', justifyContent: 'center' },
   permission: { alignItems: 'center', gap: 14, padding: 20 },
   permissionText: { color: colors.green, fontSize: 16, fontFamily: fonts.bold, textAlign: 'center', lineHeight: 22 },

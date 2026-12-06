@@ -108,11 +108,11 @@ function Section({ title, entries }: { title: string; entries: CookEntry[] }) {
 
 const styles = StyleSheet.create({
   heading: { marginTop: 18, marginBottom: 16 },
-  title: { color: colors.green, fontSize: 36, lineHeight: 40, letterSpacing: -1.6, fontFamily: fonts.black, marginTop: 8 },
+  title: { color: colors.green, fontSize: 36, lineHeight: 40, letterSpacing: -0.6, fontFamily: fonts.black, marginTop: 8 },
   note: { flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: colors.greenSoft, borderRadius: 16, padding: 14 },
   noteText: { flex: 1, color: colors.green, fontSize: 15, fontFamily: fonts.bold, lineHeight: 21 },
   section: { marginTop: 24, gap: 10 },
-  sectionTitle: { color: colors.ink, fontSize: 22, fontFamily: fonts.black, letterSpacing: -0.5 },
+  sectionTitle: { color: colors.ink, fontSize: 22, fontFamily: fonts.black, letterSpacing: -0.2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.paper, borderRadius: 16, borderWidth: 1, borderColor: colors.border, padding: 14 },
   name: { color: colors.ink, fontSize: 18, fontFamily: fonts.extrabold },
   meta: { fontFamily: fonts.regular, color: colors.muted, fontSize: 14, marginTop: 3 },

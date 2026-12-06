@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
   backButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.border },
   backButtonPressed: { backgroundColor: colors.greenSoft },
   header: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 22, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  brand: { color: colors.green, fontFamily: fonts.black, fontSize: 23, letterSpacing: -1.1 },
+  brand: { color: colors.green, fontFamily: fonts.black, fontSize: 23, letterSpacing: -0.4 },
   headerLinks: { flexDirection: 'row', gap: 8 },
   headerLink: { borderRadius: 24, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 13, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', gap: 7 },
   headerLinkActive: { backgroundColor: colors.greenSoft },
