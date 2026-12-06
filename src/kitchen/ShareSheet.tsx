@@ -9,6 +9,7 @@ import { ActionButton } from '../ui';
 import { Field, formStyles } from './formParts';
 import { InventoryItem } from './logic';
 import { Sheet } from './Sheet';
+import { likelyAllergens } from './shelfLife';
 import { useInventory } from './store';
 
 type Step = 'form' | 'confirm' | 'done';
@@ -37,7 +38,7 @@ export function ShareSheet({ item, onClose }: { item: InventoryItem | null; onCl
     setAmount(item.quantity);
     setPickupArea('');
     setNotes('');
-    setAllergens('');
+    setAllergens(likelyAllergens(item.name, item.foodType).join(', '));
     setMessage('');
     setBusy(false);
   }, [item]);
@@ -84,7 +85,7 @@ export function ShareSheet({ item, onClose }: { item: InventoryItem | null; onCl
       <Field label="How much are you sharing?" value={amount} onChangeText={setAmount} placeholder="e.g. Half a bag" />
       <Field label="Pickup area" value={pickupArea} onChangeText={setPickupArea} placeholder="e.g. Kerrytown, Ann Arbor" helper="A neighborhood is enough. Share an exact address privately." />
       <Field label="Anything neighbors should know?" value={notes} onChangeText={setNotes} placeholder="Allergens, storage, pickup times..." multiline optional />
-      <Field label="Known allergens" value={allergens} onChangeText={setAllergens} placeholder="e.g. wheat, milk — or none" helper="Separate allergens with commas. Leave blank if you do not know." optional />
+      <Field label="Known allergens" value={allergens} onChangeText={setAllergens} placeholder="e.g. wheat, milk — or none" helper={likelyAllergens(item.name, item.foodType).length > 0 ? 'Suggested from the food type. Please check it. Separate allergens with commas.' : 'Separate allergens with commas. Leave blank if you do not know.'} optional />
       {message ? <Text accessibilityRole="alert" style={formStyles.error}>{message}</Text> : null}
       <ActionButton label="Share with neighbors" icon="share-social-outline" onPress={review} />
     </> : null}
@@ -116,7 +117,7 @@ const styles = StyleSheet.create({
   summaryMeta: { color: colors.muted, fontSize: 14, marginTop: 3, fontFamily: fonts.semibold },
   confirm: { alignItems: 'stretch', gap: 14, paddingTop: 6 },
   confirmIcon: { alignSelf: 'center', width: 70, height: 70, borderRadius: 35, backgroundColor: colors.greenSoft, alignItems: 'center', justifyContent: 'center' },
-  confirmTitle: { color: colors.green, fontSize: 24, fontFamily: fonts.black, textAlign: 'center', letterSpacing: -0.5 },
+  confirmTitle: { color: colors.green, fontSize: 24, fontFamily: fonts.black, textAlign: 'center', letterSpacing: -0.2 },
   confirmBody: { fontFamily: fonts.regular, color: colors.muted, fontSize: 16, lineHeight: 23, textAlign: 'center' },
   confirmDetail: { color: colors.ink, fontSize: 16, fontFamily: fonts.extrabold, textAlign: 'center' },
   confirmButtons: { flexDirection: 'row', gap: 10, marginTop: 6 },

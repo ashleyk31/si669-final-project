@@ -42,6 +42,7 @@ type ListingsContextValue = {
   error: string;
   addListing: (listing: Omit<Listing, 'id' | 'createdAt'>) => Promise<string | false>;
   togglePick: (id: string) => Promise<boolean>;
+  removeListing: (id: string) => Promise<boolean>;
 };
 
 const ListingsContext = createContext<ListingsContextValue | null>(null);
@@ -109,7 +110,28 @@ export function ListingsProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  return <ListingsContext.Provider value={{ listings, pickedIds, ready, pickBusy, error, addListing, togglePick }}>{children}</ListingsContext.Provider>;
+  /** Removes a stored (non-sample) listing and drops it from the picks. */
+  async function removeListing(id: string) {
+    const target = listings.find(item => item.id === id);
+    if (!target || target.sample) return false;
+    const next = listings.filter(item => item.id !== id);
+    const nextPicks = pickedIds.filter(pickedId => pickedId !== id);
+    try {
+      await AsyncStorage.multiSet([
+        [STORAGE_KEY, JSON.stringify(next.filter(item => !item.sample))],
+        [PICKS_KEY, JSON.stringify(nextPicks)],
+      ]);
+      setListings(next);
+      setPickedIds(nextPicks);
+      setError('');
+      return true;
+    } catch {
+      setError('This listing could not be removed on this device. Please try again.');
+      return false;
+    }
+  }
+
+  return <ListingsContext.Provider value={{ listings, pickedIds, ready, pickBusy, error, addListing, togglePick, removeListing }}>{children}</ListingsContext.Provider>;
 }
 
 export function useListings() {

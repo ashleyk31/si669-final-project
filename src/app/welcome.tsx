@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
   page: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 24 },
   intro: { width: '100%', maxWidth: 440, alignSelf: 'center', gap: 22 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  name: { flexShrink: 1, color: colors.green, fontFamily: fonts.black, fontSize: 30, letterSpacing: -1.3 },
+  name: { flexShrink: 1, color: colors.green, fontFamily: fonts.black, fontSize: 30, letterSpacing: -0.6 },
   photo: { width: '100%', borderRadius: 18, backgroundColor: colors.orangeSoft },
-  message: { fontFamily: fonts.semibold, color: colors.ink, fontSize: 23, lineHeight: 31, letterSpacing: -0.4 },
+  message: { fontFamily: fonts.semibold, color: colors.ink, fontSize: 23, lineHeight: 31, letterSpacing: -0.2 },
 });

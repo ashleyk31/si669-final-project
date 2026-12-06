@@ -54,3 +54,17 @@ export function defaultLocation(type: FoodType): StorageLocation {
   if (row.Pantry !== null) return 'Pantry';
   return 'Freezer';
 }
+
+const WHEAT_DRY_GOODS = /\b(flour|pasta|spaghetti|macaroni|noodles?|couscous|crackers?|cereal)\b/i;
+
+/**
+ * Allergens a food very likely contains, used to prefill the Share sheet.
+ * Returns [] when unsure: an empty prefill is "unknown", never a claim that the food is allergen-free.
+ */
+export function likelyAllergens(name: string, foodType: string): string[] {
+  if (foodType === 'Dairy') return ['milk'];
+  if (foodType === 'Eggs') return ['egg'];
+  if (foodType === 'Bread') return ['wheat'];
+  if (foodType === 'Dry goods' && WHEAT_DRY_GOODS.test(name)) return ['wheat'];
+  return [];
+}

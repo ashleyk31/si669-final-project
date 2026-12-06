@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import { parseAllergens, useProfile } from '../profile';
+import { MultiChips } from '../kitchen/formParts';
+import { useProfile } from '../profile';
+import { ALLERGEN_OPTIONS, joinOptions, PREFERENCE_OPTIONS, splitOptions, toggleOption } from './options';
 import { colors, fonts } from '../theme';
 import { ActionButton } from '../ui';
 
 export function ProfileEditor({ onSaved, onSkip, buttonLabel = 'Save profile' }: { onSaved?: () => void; onSkip?: () => void; buttonLabel?: string }) {
   const { profile, ready, saveProfile } = useProfile();
   const [name, setName] = useState('');
-  const [preferences, setPreferences] = useState('');
-  const [allergens, setAllergens] = useState('');
+  const [preferences, setPreferences] = useState<string[]>([]);
+  const [otherPreferences, setOtherPreferences] = useState('');
+  const [allergens, setAllergens] = useState<string[]>([]);
+  const [otherAllergens, setOtherAllergens] = useState('');
   const [hideAllergens, setHideAllergens] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -16,14 +20,18 @@ export function ProfileEditor({ onSaved, onSkip, buttonLabel = 'Save profile' }:
   useEffect(() => {
     if (!ready) return;
     setName(profile.name);
-    setPreferences(profile.preferences);
-    setAllergens(profile.allergens.join(', '));
+    const savedPreferences = splitOptions(profile.preferences.split(','), PREFERENCE_OPTIONS.map(option => option.value));
+    setPreferences(savedPreferences.selected);
+    setOtherPreferences(savedPreferences.other);
+    const savedAllergens = splitOptions(profile.allergens, ALLERGEN_OPTIONS.map(option => option.value));
+    setAllergens(savedAllergens.selected);
+    setOtherAllergens(savedAllergens.other);
     setHideAllergens(profile.hideAllergens);
   }, [ready]);
 
   async function save() {
     setBusy(true);
-    const saved = await saveProfile({ name: name.trim(), preferences: preferences.trim(), allergens: parseAllergens(allergens), hideAllergens });
+    const saved = await saveProfile({ name: name.trim(), preferences: joinOptions(preferences, otherPreferences).join(', '), allergens: joinOptions(allergens, otherAllergens).map(value => value.toLowerCase()), hideAllergens });
     setBusy(false);
     if (saved) {
       setMessage('Profile saved.');
@@ -35,9 +43,11 @@ export function ProfileEditor({ onSaved, onSkip, buttonLabel = 'Save profile' }:
     <Text style={styles.label}>Your name <Text style={styles.optional}>optional</Text></Text>
     <TextInput accessibilityLabel="Your name" value={name} onChangeText={setName} placeholder="e.g. Alex" style={styles.input} />
     <Text style={styles.label}>Food preferences <Text style={styles.optional}>optional</Text></Text>
-    <TextInput accessibilityLabel="Food preferences" value={preferences} onChangeText={setPreferences} placeholder="e.g. Vegetarian, quick meals" style={styles.input} />
-    <Text style={styles.label}>Allergens <Text style={styles.optional}>separate with commas</Text></Text>
-    <TextInput accessibilityLabel="Allergens" value={allergens} onChangeText={setAllergens} placeholder="e.g. peanuts, milk, sesame" style={styles.input} />
+    <MultiChips options={PREFERENCE_OPTIONS} selected={preferences} onToggle={value => setPreferences(current => toggleOption(current, value))} />
+    <TextInput accessibilityLabel="Other food preferences" value={otherPreferences} onChangeText={setOtherPreferences} placeholder="Anything else? e.g. no mushrooms" placeholderTextColor="#8A958C" style={styles.input} />
+    <Text style={[styles.label, styles.sectionGap]}>Allergens <Text style={styles.optional}>pick all that apply</Text></Text>
+    <MultiChips options={ALLERGEN_OPTIONS} selected={allergens} onToggle={value => setAllergens(current => toggleOption(current, value))} />
+    <TextInput accessibilityLabel="Other allergens" value={otherAllergens} onChangeText={setOtherAllergens} placeholder="Other allergens, separated by commas" placeholderTextColor="#8A958C" style={styles.input} />
     <View style={styles.switchRow}>
       <View style={styles.switchCopy}><Text style={styles.label}>Hide foods mentioning my allergens</Text><Text style={styles.help}>Applies to Nearby food and recipe ingredients.</Text></View>
       <Switch accessibilityLabel="Hide foods mentioning my allergens" value={hideAllergens} onValueChange={setHideAllergens} trackColor={{ true: colors.green }} />
@@ -52,6 +62,7 @@ export function ProfileEditor({ onSaved, onSkip, buttonLabel = 'Save profile' }:
 const styles = StyleSheet.create({
   form: { gap: 12, marginTop: 22, marginBottom: 30 },
   label: { color: colors.ink, fontFamily: fonts.extrabold, fontSize: 15 },
+  sectionGap: { marginTop: 10 },
   optional: { color: colors.muted, fontFamily: fonts.regular, fontSize: 12 },
   input: { minHeight: 50, borderWidth: 1, borderColor: colors.border, borderRadius: 13, backgroundColor: colors.paper, color: colors.ink, fontFamily: fonts.regular, fontSize: 16, paddingHorizontal: 14 },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },

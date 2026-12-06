@@ -1,10 +1,10 @@
 import { StyleSheet, Text } from 'react-native';
-import { ProfileEditor } from '../profile/ProfileEditor';
-import { colors, fonts } from '../theme';
-import { Page } from '../ui';
+import { ProfileEditor } from '../../profile/ProfileEditor';
+import { colors, fonts } from '../../theme';
+import { Page } from '../../ui';
 
 export default function Profile() {
-  return <Page backTo="/leftovers">
+  return <Page tab>
     <Text accessibilityRole="header" style={styles.title}>Your profile</Text>
     <Text style={styles.subtitle}>Food preferences and allergens are saved on this device.</Text>
     <ProfileEditor />

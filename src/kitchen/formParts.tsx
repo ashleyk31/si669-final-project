@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors, fonts } from '../theme';
 
@@ -33,6 +34,19 @@ export function Chips<T extends string>({ label, options, value, onChange }: { l
   </View>;
 }
 
+/** Multi-select chips without a label; a checkmark shows each picked option. */
+export function MultiChips({ options, selected, onToggle, accessibilityHint }: { options: readonly { value: string; label: string }[]; selected: string[]; onToggle: (value: string) => void; accessibilityHint?: string }) {
+  return <View style={styles.chips}>
+    {options.map(({ value, label }) => {
+      const on = selected.includes(value);
+      return <Pressable key={value} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityHint={accessibilityHint} onPress={() => onToggle(value)} style={[styles.chip, styles.multiChip, on && styles.chipSelected]}>
+        {on ? <Ionicons name="checkmark" size={16} color="#fff" /> : null}
+        <Text style={[styles.chipText, on && styles.chipTextSelected]}>{label}</Text>
+      </Pressable>;
+    })}
+  </View>;
+}
+
 export const formStyles = StyleSheet.create({
   error: { color: colors.danger, fontSize: 15, lineHeight: 21, fontFamily: fonts.semibold },
   banner: { backgroundColor: colors.orangeSoft, borderRadius: 14, padding: 14, color: '#7A4A20', fontSize: 15, fontFamily: fonts.bold, lineHeight: 21 },
@@ -46,6 +60,7 @@ const styles = StyleSheet.create({
   helper: { fontFamily: fonts.regular, color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 6 },
   chips: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   chip: { paddingHorizontal: 13, paddingVertical: 10, borderRadius: 22, borderWidth: 1, borderColor: colors.border, backgroundColor: '#fff' },
+  multiChip: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 44 },
   chipSelected: { backgroundColor: colors.green, borderColor: colors.green },
   chipText: { color: colors.green, fontFamily: fonts.bold, fontSize: 14 },
   chipTextSelected: { color: '#fff' },

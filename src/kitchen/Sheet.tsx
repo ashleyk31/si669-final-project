@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
   backdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(23, 62, 43, 0.45)' },
   panel: { backgroundColor: colors.background, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '92%', width: '100%', maxWidth: 720, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 22, paddingTop: 20, paddingBottom: 8 },
-  title: { color: colors.green, fontSize: 26, fontFamily: fonts.black, letterSpacing: -0.8, flex: 1 },
+  title: { color: colors.green, fontSize: 26, fontFamily: fonts.black, letterSpacing: -0.2, flex: 1 },
   close: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.greenSoft, alignItems: 'center', justifyContent: 'center' },
   body: { paddingHorizontal: 22, paddingBottom: 34, gap: 18 },
 });
