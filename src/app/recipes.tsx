@@ -86,11 +86,11 @@ export default function Recipes() {
             <Text style={styles.missingName}>{ingredient}</Text>
             {listing ? <>
               <Text style={styles.meta}>Nearby: {listing.name} · {listing.location}</Text>
-              <ActionButton label={reserved ? 'Cancel reservation' : 'Reserve for pickup'} secondary={reserved} disabled={pickBusy} onPress={() => togglePick(listing.id)} />
+              <ActionButton label={reserved ? 'Remove from pickups' : 'Add to pickups'} secondary={reserved} disabled={pickBusy} onPress={() => togglePick(listing.id)} />
             </> : <Text style={styles.meta}>No matching nearby listing yet.</Text>}
           </View>;
         })}
-        <Text style={styles.reservationNote}>Reservations are saved on this device only. Confirm availability and pickup with the neighbor.</Text>
+        <Text style={styles.reservationNote}>Added food appears in My pickups, where you choose a meetup point.</Text>
       </View> : null}
     </View>)}
     {recipes.length > 0 ? <Text style={styles.reservationNote}>AI recipes can be inaccurate. Check all ingredients and allergens before cooking.</Text> : null}
@@ -101,9 +101,9 @@ export default function Recipes() {
       {matchingListings.map(listing => <View key={listing.id} style={styles.missingRow}>
         <Text style={styles.missingName}>{listing.name}</Text>
         <Text style={styles.meta}>{listing.quantity} · {listing.location}</Text>
-        <ActionButton label={pickedIds.includes(listing.id) ? 'Cancel reservation' : 'Reserve for pickup'} secondary={pickedIds.includes(listing.id)} disabled={pickBusy} onPress={() => togglePick(listing.id)} />
+        <ActionButton label={pickedIds.includes(listing.id) ? 'Remove from pickups' : 'Add to pickups'} secondary={pickedIds.includes(listing.id)} disabled={pickBusy} onPress={() => togglePick(listing.id)} />
       </View>)}
-      <Text style={styles.reservationNote}>Reservations are saved on this device only. Confirm availability and pickup with the neighbor.</Text>
+      <Text style={styles.reservationNote}>Added food appears in My pickups, where you choose a meetup point.</Text>
     </View>
   </Page>;
 }
