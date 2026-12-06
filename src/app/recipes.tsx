@@ -34,8 +34,10 @@ export default function Recipes() {
       isAllowed: text => !filterOn || !mentionsAllergen(text, profile.allergens),
     });
   }, [items, listings, pickedIds, focusIds, profile, profileReady, filterOn]);
-  // A new set of options starts from their defaults and clears old recipes.
-  useEffect(() => { setTicks({}); setRecipes([]); setError(''); }, [options]);
+  // A new Cook press starts from the default ticks; reserving pickups keeps manual ticks and recipes.
+  useEffect(() => { setTicks({}); setRecipes([]); setError(''); }, [focusIds]);
+  const allergyKey = `${profile.hideAllergens}|${profile.allergens.join(',')}`;
+  useEffect(() => { setRecipes([]); setError(''); }, [allergyKey]);
   const isTicked = (option: IngredientOption) => ticks[option.id] ?? option.selected;
   const kitchen = options.kitchen.map(option => ({ ...option, selected: isTicked(option) }));
   const pickups = options.pickups.map(option => ({ ...option, selected: isTicked(option) }));
@@ -136,10 +138,6 @@ const styles = StyleSheet.create({
   emoji: { fontFamily: fonts.regular, fontSize: 26 },
   name: { color: colors.ink, fontSize: 17, fontFamily: fonts.extrabold },
   meta: { fontFamily: fonts.regular, color: colors.muted, fontSize: 14, marginTop: 3 },
-  tag: { backgroundColor: colors.orangeSoft, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 },
-  tagText: { color: '#925A2C', fontFamily: fonts.black, fontSize: 13 },
-  empty: { marginTop: 24, backgroundColor: '#fff', borderRadius: 22, alignItems: 'center', padding: 24, gap: 12 },
-  emptyTitle: { color: colors.green, fontSize: 19, fontFamily: fonts.extrabold },
   generate: { marginTop: 20 },
   error: { color: colors.danger, fontFamily: fonts.bold, fontSize: 14, marginTop: 12 },
   recipeCard: { backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.border, borderRadius: 20, padding: 18, gap: 10, marginTop: 18 },
