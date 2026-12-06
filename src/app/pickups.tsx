@@ -82,7 +82,7 @@ export default function Pickups() {
 
   async function finish() {
     const target = finishing;
-    if (!target) return;
+    if (!target || busyRef.current) return;
     setFinishing(null);
     if (target.kind === 'out') {
       await run(() => pickups.completeOutgoing(target.listingId), `${target.name} is in your kitchen.`);
@@ -179,7 +179,7 @@ export default function Pickups() {
           {confirmed.map(({ listing, pickup }) => (
             <View key={listing.id} style={styles.card}>
               {foodRow(listing.emoji, listing.name)}
-              <Text style={styles.meta}>{`${pickup.time ?? ''} · ${pointName(pickup.pointId)}, ${spotFor(pickup.pointId)}`}</Text>
+              <Text style={styles.meta}>{`${pickup.time ? `${pickup.time} · ` : ''}${pointName(pickup.pointId)}, ${spotFor(pickup.pointId)}`}</Text>
               <SlideToConfirm
                 label="Slide when you've met"
                 disabled={busy}
@@ -215,7 +215,7 @@ export default function Pickups() {
           {confirmedIn.map((i) => (
             <View key={i.id} style={styles.card}>
               <Text style={styles.foodName}>{`${i.neighbor} · ${i.listingName}`}</Text>
-              <Text style={styles.meta}>{`${i.time ?? ''} · ${pointName(i.pointId)}, ${spotFor(i.pointId)}`}</Text>
+              <Text style={styles.meta}>{`${i.time ? `${i.time} · ` : ''}${pointName(i.pointId)}, ${spotFor(i.pointId)}`}</Text>
               <SlideToConfirm label="Slide when you've handed it over" disabled={busy} onComplete={() => setFinishing({ kind: 'in', id: i.id })} />
             </View>
           ))}

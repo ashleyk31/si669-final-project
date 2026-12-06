@@ -7,6 +7,7 @@ const TRACK_HEIGHT = 56;
 const KNOB = 48;
 const PAD = 4;
 const THRESHOLD = 0.9;
+const TAP_SLOP = 6;
 
 type Props = { label: string; onComplete: () => void; disabled?: boolean };
 
@@ -29,7 +30,8 @@ export function SlideToConfirm({ label, onComplete, disabled = false }: Props) {
       },
       onPanResponderRelease: (_e, g) => {
         const max = latest.current.trackWidth - KNOB - PAD * 2;
-        if (max > 0 && g.dx >= max * THRESHOLD) {
+        const tapped = Math.abs(g.dx) < TAP_SLOP && Math.abs(g.dy) < TAP_SLOP;
+        if (tapped || (max > 0 && g.dx >= max * THRESHOLD)) {
           snapBack();
           latest.current.onComplete();
         } else {
@@ -39,6 +41,14 @@ export function SlideToConfirm({ label, onComplete, disabled = false }: Props) {
       onPanResponderTerminate: snapBack,
     }),
   ).current;
+
+  // onKeyDown exists on react-native-web but not in RN's types; it lets keyboard users complete without dragging.
+  const keyProps = {
+    onKeyDown: (e: { nativeEvent: { key: string } }) => {
+      const key = e.nativeEvent.key;
+      if (!disabled && (key === 'Enter' || key === ' ')) onComplete();
+    },
+  } as object;
 
   return (
     <View
@@ -55,7 +65,12 @@ export function SlideToConfirm({ label, onComplete, disabled = false }: Props) {
       }}
     >
       <Text style={styles.label}>{label}</Text>
-      <Animated.View style={[styles.knob, { transform: [{ translateX: x }] }]} {...pan.panHandlers}>
+      <Animated.View
+        style={[styles.knob, { transform: [{ translateX: x }] }]}
+        {...pan.panHandlers}
+        focusable={!disabled}
+        {...keyProps}
+      >
         <Ionicons name="arrow-forward" size={24} color="#fff" />
       </Animated.View>
     </View>
