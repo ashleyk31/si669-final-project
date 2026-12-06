@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { expiryLabel, Listing, useListings } from '../listings';
-import { colors } from '../theme';
+import { colors, fonts } from '../theme';
 import { ActionButton, Eyebrow, Page } from '../ui';
 
 const categories = ['All', 'My picks', 'Groceries', 'Baking', 'Home-cooked'];
@@ -47,7 +47,7 @@ function ListingCard({ item, picked, disabled, onPick }: { item: Listing; picked
   const unavailable = expiry === 'Expired' && !picked;
   return <View style={styles.card}>
     <View style={[styles.visual, { backgroundColor: sampleColor[item.category] || colors.greenSoft }]}>
-      {item.imageUri ? <Image source={{ uri: item.imageUri }} style={styles.photo} accessibilityLabel={`Photo of ${item.name}`} /> : <Text style={styles.emoji}>{sampleEmoji[item.category] || '🥘'}</Text>}
+      {item.imageUri ? <Image source={{ uri: item.imageUri }} style={styles.photo} accessibilityLabel={`Photo of ${item.name}`} /> : <Text style={styles.emoji}>{item.emoji || sampleEmoji[item.category] || '🥘'}</Text>}
       <View style={styles.badge}><Text style={styles.badgeText}>{item.category}</Text></View>
     </View>
     <View style={styles.cardBody}>
@@ -63,51 +63,51 @@ function ListingCard({ item, picked, disabled, onPick }: { item: Listing; picked
 const styles = StyleSheet.create({
   headingRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 29, marginBottom: 26, gap: 10 },
   headingCopy: { flex: 1 },
-  title: { color: colors.green, fontSize: 36, lineHeight: 39, letterSpacing: -1.6, fontWeight: '900', marginTop: 9 },
-  subtitle: { color: colors.muted, fontSize: 15, marginTop: 10 },
+  title: { color: colors.green, fontSize: 36, lineHeight: 39, letterSpacing: -1.6, fontFamily: fonts.black, marginTop: 9 },
+  subtitle: { fontFamily: fonts.regular, color: colors.muted, fontSize: 15, marginTop: 10 },
   headingIcon: { width: 66, height: 66, borderRadius: 21, backgroundColor: colors.orangeSoft, justifyContent: 'center', alignItems: 'center' },
   success: { backgroundColor: colors.greenSoft, borderRadius: 17, padding: 16, flexDirection: 'row', gap: 11, marginBottom: 20 },
-  successTitle: { fontSize: 15, fontWeight: '800', color: colors.green },
-  successCopy: { color: '#536955', fontSize: 13, marginTop: 3 },
-  selectionMessage: { flex: 1, color: colors.green, fontSize: 13, fontWeight: '700', lineHeight: 19 },
-  error: { color: colors.danger, marginBottom: 14, fontSize: 13 },
+  successTitle: { fontSize: 15, fontFamily: fonts.extrabold, color: colors.green },
+  successCopy: { fontFamily: fonts.regular, color: '#536955', fontSize: 13, marginTop: 3 },
+  selectionMessage: { flex: 1, color: colors.green, fontSize: 13, fontFamily: fonts.bold, lineHeight: 19 },
+  error: { fontFamily: fonts.regular, color: colors.danger, marginBottom: 14, fontSize: 13 },
   toolbar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 17 },
-  count: { color: colors.ink, fontWeight: '800', fontSize: 17 },
+  count: { color: colors.ink, fontFamily: fonts.extrabold, fontSize: 17 },
   addButton: { backgroundColor: colors.green, borderRadius: 12, paddingHorizontal: 13, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 5 },
-  addButtonText: { color: '#fff', fontWeight: '800', fontSize: 12 },
+  addButtonText: { color: '#fff', fontFamily: fonts.extrabold, fontSize: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 20 },
   chip: { borderRadius: 19, borderWidth: 1, borderColor: colors.border, backgroundColor: '#fff', paddingHorizontal: 13, paddingVertical: 9 },
   chipSelected: { backgroundColor: colors.green, borderColor: colors.green },
-  chipText: { color: colors.green, fontSize: 12, fontWeight: '700' },
+  chipText: { color: colors.green, fontSize: 12, fontFamily: fonts.bold },
   chipTextSelected: { color: '#fff' },
   cards: { gap: 18 },
   card: { backgroundColor: '#fff', borderRadius: 22, overflow: 'hidden', borderWidth: 1, borderColor: colors.border },
   visual: { height: 170, alignItems: 'center', justifyContent: 'center' },
   photo: { width: '100%', height: '100%' },
-  emoji: { fontSize: 92 },
+  emoji: { fontFamily: fonts.regular, fontSize: 92 },
   badge: { position: 'absolute', left: 15, top: 15, backgroundColor: '#fff', paddingHorizontal: 11, paddingVertical: 7, borderRadius: 12 },
-  badgeText: { color: colors.green, fontSize: 11, fontWeight: '800' },
+  badgeText: { color: colors.green, fontSize: 11, fontFamily: fonts.extrabold },
   cardBody: { padding: 18 },
   nameRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 9 },
-  name: { flex: 1, color: colors.ink, fontWeight: '900', fontSize: 20, letterSpacing: -0.4 },
+  name: { flex: 1, color: colors.ink, fontFamily: fonts.black, fontSize: 20, letterSpacing: -0.4 },
   expiry: { backgroundColor: colors.orangeSoft, borderRadius: 9, paddingHorizontal: 9, paddingVertical: 6 },
-  expiryText: { color: '#925A2C', fontWeight: '800', fontSize: 11 },
+  expiryText: { color: '#925A2C', fontFamily: fonts.extrabold, fontSize: 11 },
   expired: { backgroundColor: '#F8E5E0' },
   expiredText: { color: colors.danger },
-  quantity: { color: '#49634D', fontSize: 14, fontWeight: '700', marginTop: 5 },
+  quantity: { color: '#49634D', fontSize: 14, fontFamily: fonts.bold, marginTop: 5 },
   meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5, marginTop: 15 },
-  metaText: { color: colors.muted, fontSize: 12 },
+  metaText: { fontFamily: fonts.regular, color: colors.muted, fontSize: 12 },
   dot: { color: colors.muted, marginHorizontal: 3 },
-  notes: { color: colors.muted, lineHeight: 19, fontSize: 13, borderTopWidth: 1, borderColor: colors.border, marginTop: 15, paddingTop: 13 },
+  notes: { fontFamily: fonts.regular, color: colors.muted, lineHeight: 19, fontSize: 13, borderTopWidth: 1, borderColor: colors.border, marginTop: 15, paddingTop: 13 },
   pickButton: { backgroundColor: colors.green, borderRadius: 13, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 17, paddingHorizontal: 13 },
   pickedButton: { backgroundColor: colors.greenSoft },
   disabledButton: { opacity: 0.55 },
-  pickButtonText: { color: '#fff', fontWeight: '800', fontSize: 14 },
+  pickButtonText: { color: '#fff', fontFamily: fonts.extrabold, fontSize: 14 },
   pickedButtonText: { color: colors.green },
   empty: { backgroundColor: '#fff', borderRadius: 22, alignItems: 'center', padding: 24, gap: 9 },
-  emptyEmoji: { fontSize: 40 },
-  emptyTitle: { color: colors.green, fontSize: 19, fontWeight: '800' },
+  emptyEmoji: { fontFamily: fonts.regular, fontSize: 40 },
+  emptyTitle: { color: colors.green, fontSize: 19, fontFamily: fonts.extrabold },
   emptyCopy: { color: colors.muted, marginBottom: 8 },
   bottomNote: { flexDirection: 'row', gap: 8, padding: 16, marginTop: 14 },
-  bottomText: { flex: 1, color: colors.muted, lineHeight: 18, fontSize: 12 },
+  bottomText: { fontFamily: fonts.regular, flex: 1, color: colors.muted, lineHeight: 18, fontSize: 12 },
 });

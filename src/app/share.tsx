@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useListings } from '../listings';
-import { colors } from '../theme';
+import { colors, fonts } from '../theme';
 import { ActionButton, Eyebrow, Page } from '../ui';
 
 const categories = ['Groceries', 'Baking', 'Home-cooked'];
@@ -95,29 +95,29 @@ function Field({ label, value, onChangeText, placeholder, helper, optional, mult
 
 const styles = StyleSheet.create({
   back: { marginTop: 6, marginBottom: 28, flexDirection: 'row', alignItems: 'center', gap: 7 },
-  backText: { color: colors.green, fontWeight: '700', fontSize: 14 },
-  title: { fontSize: 38, fontWeight: '900', color: colors.green, letterSpacing: -1.8, marginTop: 10 },
-  subtitle: { fontSize: 16, lineHeight: 23, color: colors.muted, marginTop: 8, marginBottom: 28 },
-  label: { color: colors.ink, fontSize: 15, fontWeight: '800', marginBottom: 9 },
-  optional: { color: colors.muted, fontWeight: '500', fontSize: 12 },
+  backText: { color: colors.green, fontFamily: fonts.bold, fontSize: 14 },
+  title: { fontSize: 38, fontFamily: fonts.black, color: colors.green, letterSpacing: -1.8, marginTop: 10 },
+  subtitle: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 23, color: colors.muted, marginTop: 8, marginBottom: 28 },
+  label: { color: colors.ink, fontSize: 15, fontFamily: fonts.extrabold, marginBottom: 9 },
+  optional: { color: colors.muted, fontFamily: fonts.medium, fontSize: 12 },
   photoBox: { backgroundColor: '#F1F6EC', borderColor: '#BDD3B6', borderStyle: 'dashed', borderWidth: 2, borderRadius: 21, height: 165, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   photo: { width: '100%', height: '100%' },
   photoIcon: { width: 54, height: 54, borderRadius: 16, backgroundColor: colors.greenSoft, alignItems: 'center', justifyContent: 'center' },
-  photoTitle: { color: colors.green, fontWeight: '800', fontSize: 16, marginTop: 9 },
-  photoHint: { color: colors.muted, fontSize: 12, marginTop: 3, textAlign: 'center' },
+  photoTitle: { color: colors.green, fontFamily: fonts.extrabold, fontSize: 16, marginTop: 9 },
+  photoHint: { fontFamily: fonts.regular, color: colors.muted, fontSize: 12, marginTop: 3, textAlign: 'center' },
   removePhoto: { alignSelf: 'flex-end', padding: 8 },
-  removePhotoText: { color: colors.danger, fontWeight: '700', fontSize: 13 },
+  removePhotoText: { color: colors.danger, fontFamily: fonts.bold, fontSize: 13 },
   formCard: { backgroundColor: colors.paper, borderRadius: 24, padding: 20, gap: 20, marginTop: 21 },
   field: {},
-  input: { borderWidth: 1, borderColor: colors.border, borderRadius: 13, paddingHorizontal: 15, paddingVertical: 13, fontSize: 15, color: colors.ink, backgroundColor: '#FCFDF9', minHeight: 49 },
+  input: { fontFamily: fonts.regular, borderWidth: 1, borderColor: colors.border, borderRadius: 13, paddingHorizontal: 15, paddingVertical: 13, fontSize: 15, color: colors.ink, backgroundColor: '#FCFDF9', minHeight: 49 },
   multiline: { minHeight: 95, textAlignVertical: 'top' },
-  helper: { color: colors.muted, fontSize: 12, lineHeight: 17, marginTop: 6 },
+  helper: { fontFamily: fonts.regular, color: colors.muted, fontSize: 12, lineHeight: 17, marginTop: 6 },
   chips: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   chip: { paddingHorizontal: 12, paddingVertical: 10, borderRadius: 22, borderWidth: 1, borderColor: colors.border },
   chipSelected: { backgroundColor: colors.green, borderColor: colors.green },
-  chipText: { color: colors.green, fontWeight: '700', fontSize: 12 },
+  chipText: { color: colors.green, fontFamily: fonts.bold, fontSize: 12 },
   chipTextSelected: { color: '#fff' },
-  error: { color: colors.danger, fontSize: 14, lineHeight: 20, marginTop: 18 },
+  error: { fontFamily: fonts.regular, color: colors.danger, fontSize: 14, lineHeight: 20, marginTop: 18 },
   submit: { marginTop: 25 },
-  footer: { textAlign: 'center', color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 17, paddingHorizontal: 12 },
+  footer: { fontFamily: fonts.regular, textAlign: 'center', color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 17, paddingHorizontal: 12 },
 });

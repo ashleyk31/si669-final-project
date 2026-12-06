@@ -6,7 +6,19 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "scheme": "pantryshare",
-    "ios": { "supportsTablet": true },
-    "plugins": ["expo-router", "expo-image-picker"]
+    "ios": {
+      "supportsTablet": true
+    },
+    "plugins": [
+      "expo-router",
+      "expo-image-picker",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "PantryShare uses the camera to scan food barcodes."
+        }
+      ],
+      "expo-font"
+    ]
   }
 }

@@ -1,0 +1,155 @@
+import { Ionicons } from '@expo/vector-icons';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { AddFoodSheet } from '../kitchen/AddFoodSheet';
+import { useCookList } from '../kitchen/cookList';
+import { ItemRow, urgencyColor } from '../kitchen/ItemRow';
+import { ShareSheet } from '../kitchen/ShareSheet';
+import { buildCookList, daysUntil, expiryText, groupByUrgency, InventoryItem, LOCATIONS, needsYouSoon, StorageLocation, Urgency } from '../kitchen/logic';
+import { AddDraft, useInventory } from '../kitchen/store';
+import { useListings } from '../listings';
+import { colors, fonts } from '../theme';
+import { ActionButton, Page } from '../ui';
+
+type Filter = 'All' | StorageLocation;
+type SheetState = { kind: 'add'; draft?: AddDraft } | { kind: 'share'; item: InventoryItem } | null;
+
+const GROUPS: { key: Urgency; title: string }[] = [
+  { key: 'soon', title: 'Use today or tomorrow' },
+  { key: 'week', title: 'This week' },
+  { key: 'later', title: 'Later' },
+  { key: 'expired', title: 'Past use-by date' },
+];
+
+export default function Inventory() {
+  const { items, error, removeItem, draft, setDraft } = useInventory();
+  const { listings } = useListings();
+  const { setEntries } = useCookList();
+  const [filter, setFilter] = useState<Filter>('All');
+  const [sheet, setSheet] = useState<SheetState>(null);
+  const [notice, setNotice] = useState('');
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+
+  // A barcode scan leaves a draft behind; open the Add sheet with it when we come back.
+  useFocusEffect(useCallback(() => {
+    if (draft) {
+      setSheet({ kind: 'add', draft });
+      setDraft(null);
+    }
+  }, [draft, setDraft]));
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(''), 4000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  useEffect(() => {
+    if (!highlightId) return;
+    const timer = setTimeout(() => setHighlightId(null), 2000);
+    return () => clearTimeout(timer);
+  }, [highlightId]);
+
+  const soon = needsYouSoon(items);
+  const visible = items.filter(item => filter === 'All' || item.location === filter);
+  const groups = groupByUrgency(visible);
+
+  function cook(focusIds: string[]) {
+    setEntries(buildCookList(items, listings, focusIds));
+    router.push('/recipes');
+  }
+
+  return <Page>
+    <View style={styles.actionRow}>
+      <ToolButton icon="add" label="Add food" primary onPress={() => setSheet({ kind: 'add' })} />
+      <ToolButton icon="barcode-outline" label="Scan barcode" onPress={() => router.push('/scan')} />
+      <ToolButton icon="receipt-outline" label="Scan receipt" onPress={() => setNotice('Receipt scanning is coming soon — a teammate is building it.')} />
+    </View>
+    {notice ? <View accessibilityRole="alert" style={styles.note}><Ionicons name="information-circle-outline" size={20} color={colors.green} /><Text style={styles.noteText}>{notice}</Text></View> : null}
+    {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+
+    {soon.length > 0 ? <View style={styles.soonCard}>
+      <View style={styles.soonHeader}>
+        <Ionicons name="alarm-outline" size={24} color={colors.green} />
+        <Text style={styles.soonTitle}>{soon.length} {soon.length === 1 ? 'item needs' : 'items need'} you soon</Text>
+      </View>
+      <View style={styles.soonChips}>
+        {soon.slice(0, 3).map(item => <View key={item.id} style={styles.soonChip}>
+          <Text style={styles.soonChipEmoji}>{item.emoji}</Text>
+          <Text style={styles.soonChipName}>{item.name}</Text>
+          <Text style={[styles.soonChipWhen, { color: urgencyColor(daysUntil(item.expiresOn)) }]}>{expiryText(item.expiresOn)}</Text>
+        </View>)}
+      </View>
+      <Pressable accessibilityRole="button" onPress={() => cook(soon.map(item => item.id))} style={({ pressed }) => [styles.soonButton, pressed && { opacity: 0.85 }]}>
+        <Ionicons name="sparkles" size={18} color="#fff" />
+        <Text style={styles.soonButtonText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>Cook these + neighbors' food</Text>
+      </Pressable>
+    </View> : null}
+
+    <View style={styles.filters}>
+      {(['All', ...LOCATIONS] as Filter[]).map(option => <Pressable key={option} accessibilityRole="button" accessibilityState={{ selected: filter === option }} onPress={() => setFilter(option)} style={[styles.filter, filter === option && styles.filterSelected]}>
+        <Text style={[styles.filterText, filter === option && styles.filterTextSelected]}>{option}</Text>
+      </Pressable>)}
+    </View>
+
+    {visible.length === 0 ? <View style={styles.empty}>
+      <Text style={styles.emptyEmoji}>🧺</Text>
+      <Text style={styles.emptyTitle}>{filter === 'All' ? 'Your kitchen is empty.' : `Nothing in your ${filter.toLowerCase()} yet.`}</Text>
+      <ActionButton label="Add food" icon="add" onPress={() => setSheet({ kind: 'add' })} />
+    </View> : null}
+
+    {GROUPS.map(({ key, title }) => groups[key].length === 0 ? null : <View key={key} style={styles.group}>
+      <Text style={[styles.groupTitle, key === 'expired' && { color: colors.danger }]}>{title}</Text>
+      <View style={styles.groupItems}>
+        {groups[key].map(item => <ItemRow key={item.id} item={item} highlighted={item.id === highlightId}
+          onShare={() => { if (!item.sharedListingId && daysUntil(item.expiresOn) >= 0) setSheet({ kind: 'share', item }); }}
+          onCook={() => cook([item.id])}
+          onRemove={() => removeItem(item.id)} />)}
+      </View>
+    </View>)}
+
+    <AddFoodSheet visible={sheet?.kind === 'add'} draft={sheet?.kind === 'add' ? sheet.draft : undefined}
+      onClose={() => setSheet(null)}
+      onAdded={(id, name, expiresOn) => { setSheet(null); setFilter('All'); setHighlightId(id); setNotice(`${name} added — use by ${expiresOn}.`); }} />
+    <ShareSheet item={sheet?.kind === 'share' ? sheet.item : null} onClose={() => setSheet(null)} />
+  </Page>;
+}
+
+function ToolButton({ icon, label, onPress, primary }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; primary?: boolean }) {
+  return <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.tool, primary && styles.toolPrimary, pressed && { opacity: 0.85 }]}>
+    <Ionicons name={icon} size={22} color={primary ? '#fff' : colors.green} />
+    <Text style={[styles.toolText, primary && { color: '#fff' }]}>{label}</Text>
+  </Pressable>;
+}
+
+const styles = StyleSheet.create({
+  actionRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
+  tool: { flex: 1, minHeight: 72, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 6 },
+  toolPrimary: { backgroundColor: colors.green, borderColor: colors.green },
+  toolText: { color: colors.green, fontFamily: fonts.extrabold, fontSize: 14, textAlign: 'center' },
+  note: { marginTop: 12, flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: colors.greenSoft, borderRadius: 14, padding: 12 },
+  noteText: { flex: 1, color: colors.green, fontFamily: fonts.bold, fontSize: 14 },
+  error: { fontFamily: fonts.regular, color: colors.danger, marginTop: 12, fontSize: 14 },
+  soonCard: { marginTop: 20, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.border, borderRadius: 24, padding: 18, gap: 12 },
+  soonHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  soonTitle: { color: colors.ink, fontSize: 22, fontFamily: fonts.black, letterSpacing: -0.6, flex: 1 },
+  soonChips: { gap: 8 },
+  soonChip: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.background, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10 },
+  soonChipEmoji: { fontFamily: fonts.regular, fontSize: 22 },
+  soonChipName: { flex: 1, color: colors.ink, fontSize: 18, fontFamily: fonts.extrabold },
+  soonChipWhen: { fontSize: 15, fontFamily: fonts.black },
+  soonButton: { backgroundColor: colors.green, borderRadius: 16, minHeight: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, paddingHorizontal: 14 },
+  soonButtonText: { color: '#fff', fontSize: 16, fontFamily: fonts.extrabold, textAlign: 'center', flexShrink: 1 },
+  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 22 },
+  filter: { borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: '#fff', paddingHorizontal: 16, paddingVertical: 10 },
+  filterSelected: { backgroundColor: colors.green, borderColor: colors.green },
+  filterText: { color: colors.green, fontSize: 15, fontFamily: fonts.extrabold },
+  filterTextSelected: { color: '#fff' },
+  group: { marginTop: 24 },
+  groupTitle: { color: colors.ink, fontSize: 22, fontFamily: fonts.black, letterSpacing: -0.5, marginBottom: 12 },
+  groupItems: { gap: 12 },
+  empty: { marginTop: 24, backgroundColor: '#fff', borderRadius: 22, alignItems: 'center', padding: 24, gap: 10 },
+  emptyEmoji: { fontFamily: fonts.regular, fontSize: 40 },
+  emptyTitle: { color: colors.green, fontSize: 19, fontFamily: fonts.extrabold, marginBottom: 6 },
+});

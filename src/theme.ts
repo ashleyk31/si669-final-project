@@ -10,3 +10,13 @@ export const colors = {
   border: '#E3E6DC',
   danger: '#9E4D3A',
 };
+
+/** Inter, loaded in app/_layout.tsx. Use these instead of fontWeight so phones get the right weight. */
+export const fonts = {
+  regular: 'Inter_400Regular',
+  medium: 'Inter_500Medium',
+  semibold: 'Inter_600SemiBold',
+  bold: 'Inter_700Bold',
+  extrabold: 'Inter_800ExtraBold',
+  black: 'Inter_900Black',
+};

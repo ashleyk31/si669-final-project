@@ -12,6 +12,10 @@ export type Listing = {
   imageUri?: string;
   createdAt: number;
   sample?: boolean;
+  /** Set when the listing was shared from My Kitchen. */
+  fromInventoryId?: string;
+  /** Optional emoji shown when there is no photo (set by My Kitchen). */
+  emoji?: string;
 };
 
 const STORAGE_KEY = 'pantryshare.listings.v1';
@@ -35,7 +39,7 @@ type ListingsContextValue = {
   ready: boolean;
   pickBusy: boolean;
   error: string;
-  addListing: (listing: Omit<Listing, 'id' | 'createdAt'>) => Promise<boolean>;
+  addListing: (listing: Omit<Listing, 'id' | 'createdAt'>) => Promise<string | false>;
   togglePick: (id: string) => Promise<boolean>;
 };
 
@@ -78,7 +82,7 @@ export function ListingsProvider({ children }: { children: React.ReactNode }) {
       await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next.filter(item => !item.sample)));
       setListings(next);
       setError('');
-      return true;
+      return listing.id;
     } catch {
       setError('This listing could not be saved on this device. Try a smaller photo or try again.');
       return false;
