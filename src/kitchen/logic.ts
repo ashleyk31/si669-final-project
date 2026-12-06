@@ -113,17 +113,6 @@ export function groupByUrgency(items: InventoryItem[], today: Date = new Date())
   return groups;
 }
 
-export function buildCookList(items: InventoryItem[], listings: Listing[], focusIds: string[], today: Date = new Date()): CookEntry[] {
-  const mine: CookEntry[] = items
-    .filter(item => daysUntil(item.expiresOn, today) >= 0)
-    .map(item => ({ name: item.name, quantity: item.quantity, source: 'mine' as const, focus: focusIds.includes(item.id) }))
-    .sort((a, b) => Number(b.focus) - Number(a.focus));
-  const neighbors: CookEntry[] = listings
-    .filter(listing => !listing.fromInventoryId && daysUntil(listing.expiresOn, today) >= 0)
-    .map(listing => ({ name: listing.name, quantity: listing.quantity, source: 'neighbor' as const, pickupArea: listing.location, focus: false, ...(listing.allergens ? { allergens: listing.allergens } : {}) }));
-  return [...mine, ...neighbors];
-}
-
 export function parseStoredInventory(raw: string | null): InventoryItem[] | null {
   if (!raw) return null;
   let parsed: unknown;

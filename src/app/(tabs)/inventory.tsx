@@ -6,11 +6,9 @@ import { AddFoodSheet } from '../../kitchen/AddFoodSheet';
 import { useCookList } from '../../kitchen/cookList';
 import { cardSpacerStyle, ItemCard, urgencyColor } from '../../kitchen/ItemCard';
 import { ShareSheet } from '../../kitchen/ShareSheet';
-import { buildCookList, daysUntil, expiryText, groupByUrgency, InventoryItem, LOCATIONS, needsYouSoon, StorageLocation, Urgency } from '../../kitchen/logic';
+import { daysUntil, expiryText, groupByUrgency, InventoryItem, LOCATIONS, needsYouSoon, StorageLocation, Urgency } from '../../kitchen/logic';
 import { AddDraft, useInventory } from '../../kitchen/store';
-import { useListings } from '../../listings';
 import { mentionsAllergen, useProfile } from '../../profile';
-import { listingPassesAllergyFilter } from '../../profile/logic';
 import { colors, fonts } from '../../theme';
 import { ActionButton, Page } from '../../ui';
 
@@ -26,9 +24,8 @@ const GROUPS: { key: Urgency; title: string }[] = [
 
 export default function Inventory() {
   const { items, error, removeItem, draft, setDraft, receiptNotice, setReceiptNotice } = useInventory();
-  const { listings } = useListings();
   const { profile, ready: profileReady } = useProfile();
-  const { setEntries } = useCookList();
+  const { setFocusIds } = useCookList();
   const [filter, setFilter] = useState<Filter>('All');
   const [sheet, setSheet] = useState<SheetState>(null);
   const [notice, setNotice] = useState('');
@@ -70,10 +67,7 @@ export default function Inventory() {
   const soonSafe = soon.filter(item => !hasMyAllergen(item));
 
   function cook(focusIds: string[]) {
-    if (!profileReady) { setNotice('Loading your food preferences. Try again in a moment.'); return; }
-    const safeItems = items.filter(item => !hasMyAllergen(item));
-    const safeListings = listings.filter(listing => listingPassesAllergyFilter(listing, profile));
-    setEntries(buildCookList(safeItems, safeListings, focusIds));
+    setFocusIds(focusIds);
     router.push('/recipes');
   }
 

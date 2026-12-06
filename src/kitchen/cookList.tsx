@@ -1,20 +1,19 @@
 import React, { createContext, useContext, useState } from 'react';
-import type { CookEntry } from './logic';
 
 /**
- * The ingredients handed to the recipe page: my food plus food neighbors are sharing.
- * The AI recipe page reads `entries` with `useCookList()`.
+ * Which of my kitchen items the cook page should tick first (in memory only).
+ * The recipe page reads `focusIds` with `useCookList()`.
  */
 type CookListContextValue = {
-  entries: CookEntry[];
-  setEntries: (entries: CookEntry[]) => void;
+  focusIds: string[];
+  setFocusIds: (ids: string[]) => void;
 };
 
 const CookListContext = createContext<CookListContextValue | null>(null);
 
 export function CookListProvider({ children }: { children: React.ReactNode }) {
-  const [entries, setEntries] = useState<CookEntry[]>([]);
-  return <CookListContext.Provider value={{ entries, setEntries }}>{children}</CookListContext.Provider>;
+  const [focusIds, setFocusIds] = useState<string[]>([]);
+  return <CookListContext.Provider value={{ focusIds, setFocusIds }}>{children}</CookListContext.Provider>;
 }
 
 export function useCookList() {

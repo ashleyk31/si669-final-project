@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   addDays, daysUntil, isValidISODate, isFuture, urgencyOf, freshness,
-  needsYouSoon, groupByUrgency, buildCookList, parseStoredInventory, expiryText, durationText, estimateUseBy,
+  needsYouSoon, groupByUrgency, parseStoredInventory, expiryText, durationText, estimateUseBy,
 } from '../src/kitchen/logic.ts';
 
 const today = new Date(2026, 11, 2);
@@ -11,13 +11,6 @@ function item(overrides = {}) {
   return {
     id: 'i1', name: 'Spinach', emoji: '🥬', quantity: '1 bag', location: 'Fridge', foodType: 'Produce',
     purchasedOn: '2026-11-28', expiresOn: '2026-12-03', ...overrides,
-  };
-}
-
-function listing(overrides = {}) {
-  return {
-    id: 'l1', name: 'Tomatoes', quantity: '2 lbs', category: 'Groceries', expiresOn: '2026-12-05',
-    location: 'Kerrytown', notes: '', createdAt: 1, ...overrides,
   };
 }
 
@@ -73,20 +66,6 @@ test('groupByUrgency sorts each group soonest first', () => {
   assert.deepEqual(groups.week.map(i => i.id), ['b', 'a']);
   assert.deepEqual(groups.soon.map(i => i.id), ['c']);
   assert.deepEqual(groups.later, []);
-});
-
-test('buildCookList excludes my own shared listings', () => {
-  const entries = buildCookList(
-    [item({ id: 'mine-1', name: 'Spinach' }), item({ id: 'mine-2', name: 'Old milk', expiresOn: '2026-11-30' }), item({ id: 'mine-3', name: 'Eggs', quantity: '6' , expiresOn: '2026-12-20' })],
-    [listing(), listing({ id: 'b', name: 'My spinach', fromInventoryId: 'mine-1' }), listing({ id: 'c', name: 'Stale bread', expiresOn: '2026-11-30' })],
-    ['mine-1'],
-    today,
-  );
-  assert.deepEqual(entries, [
-    { name: 'Spinach', quantity: '1 bag', source: 'mine', focus: true },
-    { name: 'Eggs', quantity: '6', source: 'mine', focus: false },
-    { name: 'Tomatoes', quantity: '2 lbs', source: 'neighbor', pickupArea: 'Kerrytown', focus: false },
-  ]);
 });
 
 test('parseStoredInventory rejects bad data', () => {
