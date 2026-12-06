@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Link, router, usePathname } from 'expo-router';
+import { Link, router } from 'expo-router';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -19,30 +19,12 @@ export function BackButton({ fallback }: { fallback: BackDestination }) {
   </Pressable>;
 }
 
-export function Page({ children, backTo, scroll = true }: { children: React.ReactNode; backTo?: BackDestination; scroll?: boolean }) {
-  const pathname = usePathname();
-  // On narrow phones the header shows icons only so both links fit beside the logo.
-  const width = useWindowDimensions().width;
-  const wide = width >= 600;
-  const compact = width < 380;
+export function Page({ children, backTo, scroll = true, tab = false }: { children: React.ReactNode; backTo?: BackDestination; scroll?: boolean; tab?: boolean }) {
+  const compact = useWindowDimensions().width < 380;
   const body = <View style={styles.inner}>{children}</View>;
-  return <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+  return <SafeAreaView style={styles.safe} edges={tab ? ['top'] : ['top', 'bottom']}>
     <View style={styles.header}>
       <Link href="/" accessibilityLabel="PantryShare home" style={styles.brand}>{compact ? '✳' : '✳  pantryshare'}</Link>
-      <View style={styles.headerLinks}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Open my kitchen" onPress={() => router.push('/inventory')} style={[styles.headerLink, pathname === '/inventory' && styles.headerLinkActive]}>
-          <Ionicons name="basket-outline" size={17} color={colors.green} />
-          {wide ? <Text style={styles.headerText}>My kitchen</Text> : null}
-        </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Open leftovers dashboard" onPress={() => router.push('/leftovers')} style={[styles.headerLink, pathname === '/leftovers' && styles.headerLinkActive]}>
-          <Ionicons name="grid-outline" size={17} color={colors.green} />
-          {wide ? <Text style={styles.headerText}>Leftovers</Text> : null}
-        </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Open profile" onPress={() => router.push('/profile')} style={[styles.headerLink, pathname === '/profile' && styles.headerLinkActive]}>
-          <Ionicons name="person-outline" size={17} color={colors.green} />
-          {wide ? <Text style={styles.headerText}>Profile</Text> : null}
-        </Pressable>
-      </View>
     </View>
     {backTo ? <View style={styles.backRow}><BackButton fallback={backTo} /></View> : null}
     {scroll ? <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>{body}</ScrollView> : body}
@@ -67,10 +49,6 @@ const styles = StyleSheet.create({
   backButtonPressed: { backgroundColor: colors.greenSoft },
   header: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 22, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brand: { color: colors.green, fontFamily: fonts.black, fontSize: 23, letterSpacing: -0.4 },
-  headerLinks: { flexDirection: 'row', gap: 8 },
-  headerLink: { borderRadius: 24, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 13, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', gap: 7 },
-  headerLinkActive: { backgroundColor: colors.greenSoft },
-  headerText: { color: colors.green, fontFamily: fonts.bold, fontSize: 13 },
   scroll: { paddingBottom: 38 },
   inner: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 22 },
   eyebrow: { color: '#947144', fontSize: 11, fontFamily: fonts.extrabold, letterSpacing: 2.2, textTransform: 'uppercase' },

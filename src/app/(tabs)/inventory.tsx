@@ -2,17 +2,17 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { AddFoodSheet } from '../kitchen/AddFoodSheet';
-import { useCookList } from '../kitchen/cookList';
-import { cardSpacerStyle, ItemCard, urgencyColor } from '../kitchen/ItemCard';
-import { ShareSheet } from '../kitchen/ShareSheet';
-import { buildCookList, daysUntil, expiryText, groupByUrgency, InventoryItem, LOCATIONS, needsYouSoon, StorageLocation, Urgency } from '../kitchen/logic';
-import { AddDraft, useInventory } from '../kitchen/store';
-import { useListings } from '../listings';
-import { mentionsAllergen, useProfile } from '../profile';
-import { listingPassesAllergyFilter } from '../profile/logic';
-import { colors, fonts } from '../theme';
-import { ActionButton, Page } from '../ui';
+import { AddFoodSheet } from '../../kitchen/AddFoodSheet';
+import { useCookList } from '../../kitchen/cookList';
+import { cardSpacerStyle, ItemCard, urgencyColor } from '../../kitchen/ItemCard';
+import { ShareSheet } from '../../kitchen/ShareSheet';
+import { buildCookList, daysUntil, expiryText, groupByUrgency, InventoryItem, LOCATIONS, needsYouSoon, StorageLocation, Urgency } from '../../kitchen/logic';
+import { AddDraft, useInventory } from '../../kitchen/store';
+import { useListings } from '../../listings';
+import { mentionsAllergen, useProfile } from '../../profile';
+import { listingPassesAllergyFilter } from '../../profile/logic';
+import { colors, fonts } from '../../theme';
+import { ActionButton, Page } from '../../ui';
 
 type Filter = 'All' | StorageLocation;
 type SheetState = { kind: 'add'; draft?: AddDraft } | { kind: 'share'; item: InventoryItem } | null;
@@ -69,7 +69,7 @@ export default function Inventory() {
     router.push('/recipes');
   }
 
-  return <Page backTo="/leftovers">
+  return <Page tab>
     <View style={styles.actionRow}>
       <ToolButton icon="add" label="Add food" primary onPress={() => setSheet({ kind: 'add' })} />
       <ToolButton icon="barcode-outline" label="Scan barcode" onPress={() => router.push('/scan')} />

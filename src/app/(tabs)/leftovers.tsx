@@ -2,11 +2,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { expiryLabel, Listing, useListings } from '../listings';
-import { useProfile } from '../profile';
-import { listingPassesAllergyFilter } from '../profile/logic';
-import { colors, fonts } from '../theme';
-import { ActionButton, Page } from '../ui';
+import { expiryLabel, Listing, useListings } from '../../listings';
+import { useProfile } from '../../profile';
+import { listingPassesAllergyFilter } from '../../profile/logic';
+import { colors, fonts } from '../../theme';
+import { ActionButton, Page } from '../../ui';
 
 const categories = ['All', 'My picks', 'Groceries', 'Baking', 'Home-cooked'];
 const sampleEmoji: Record<string, string> = { Groceries: '🍅', Baking: '🥖', 'Home-cooked': '🍲' };
@@ -26,7 +26,7 @@ export default function Leftovers() {
     if (saved) setSelectionMessage(wasPicked ? `${item.name} removed from My picks.` : `${item.name} added to My picks. You can find it here when you return.`);
   }
 
-  return <Page>
+  return <Page tab>
     <View style={styles.headingRow}>
       <View style={styles.headingCopy}><Text accessibilityRole="header" style={styles.title}>Nearby food</Text><Text style={styles.subtitle}>Browse food to pick up or share something of your own.</Text></View>
       <View style={styles.headingIcon}><Text style={{ fontSize: 30 }}>🧺</Text></View>
