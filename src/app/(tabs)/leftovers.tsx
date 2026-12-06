@@ -36,7 +36,7 @@ export default function Leftovers() {
     {selectionMessage ? <View accessibilityRole="alert" style={styles.success}><Ionicons name="checkmark-circle" size={24} color={colors.green} /><Text style={styles.selectionMessage}>{selectionMessage}</Text></View> : null}
     {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
 
-    <View style={styles.toolbar}><Text style={styles.count}>{ready && profileReady ? `${visible.length} ${visible.length === 1 ? 'listing' : 'listings'}` : 'Loading listings…'}</Text><View style={styles.toolbarButtons}><Pressable accessibilityRole="button" accessibilityLabel={`My pickups, ${pickedIds.length} ${pickedIds.length === 1 ? 'item' : 'items'}`} onPress={() => router.push('/pickups')} style={styles.pickupsButton}><Ionicons name="basket-outline" size={18} color={colors.green} /><Text style={styles.pickupsButtonText}>{`My pickups (${pickedIds.length})`}</Text></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Share food" onPress={() => router.push('/share')} style={styles.addButton}><Ionicons name="add" size={18} color="#fff" /><Text style={styles.addButtonText}>Share food</Text></Pressable></View></View>
+    <View style={styles.toolbar}><Text numberOfLines={1} style={styles.count}>{ready && profileReady ? `${visible.length} ${visible.length === 1 ? 'listing' : 'listings'}` : 'Loading listings…'}</Text><View style={styles.toolbarButtons}><Pressable accessibilityRole="button" accessibilityLabel={`My pickups, ${pickedIds.length} ${pickedIds.length === 1 ? 'item' : 'items'}`} onPress={() => router.push('/pickups')} style={styles.pickupsButton}><Ionicons name="basket-outline" size={18} color={colors.green} /><Text style={styles.pickupsButtonText}>{`My pickups (${pickedIds.length})`}</Text></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Share food" onPress={() => router.push('/share')} style={styles.addButton}><Ionicons name="add" size={18} color="#fff" /><Text style={styles.addButtonText}>Share food</Text></Pressable></View></View>
     <View style={styles.chips}>{categories.map(item => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: category === item }} onPress={() => { setCategory(item); setSelectionMessage(''); }} style={[styles.chip, category === item && styles.chipSelected]}><Text style={[styles.chipText, category === item && styles.chipTextSelected]}>{item}</Text></Pressable>)}</View>
     {profile.hideAllergens && profile.allergens.length > 0 ? <Text style={styles.filterNote}>Allergy filter on: listings with matching or missing allergen details are hidden.</Text> : null}
 
@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
   selectionMessage: { flex: 1, color: colors.green, fontSize: 13, fontFamily: fonts.bold, lineHeight: 19 },
   error: { fontFamily: fonts.regular, color: colors.danger, marginBottom: 14, fontSize: 13 },
   toolbar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 17 },
-  count: { color: colors.ink, fontFamily: fonts.extrabold, fontSize: 17 },
+  count: { flexShrink: 1, color: colors.ink, fontFamily: fonts.extrabold, fontSize: 17 },
   toolbarButtons: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pickupsButton: { backgroundColor: colors.greenSoft, borderRadius: 12, paddingHorizontal: 13, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 5 },
   pickupsButtonText: { color: colors.green, fontFamily: fonts.extrabold, fontSize: 12 },

@@ -38,6 +38,7 @@ export function SlideToConfirm({ label, onComplete, disabled = false }: Props) {
           snapBack();
         }
       },
+      onPanResponderTerminationRequest: () => false,
       onPanResponderTerminate: snapBack,
     }),
   ).current;

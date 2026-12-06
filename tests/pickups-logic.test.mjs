@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  dropCompleted,
   MEETUP_POINTS,
   MEETUP_NOTE,
   CONFIRMED_TIME,
@@ -141,11 +142,20 @@ test('visiblePickups drops missing/expired and splits by status', () => {
   assert.deepEqual(v.cart.map((l) => l.id), ['c', 't']);
 });
 
-test('visiblePickups hides completed rows from lists and cart', () => {
+test('dropCompleted removes only completed outgoing rows', () => {
+  let s = sendRequests(empty, ['a', 'b'], 'maple', 1);
+  s = completeOutgoing(confirmOutgoing(s, 'a'), 'a').state;
+  assert.equal(s.outgoing.length, 2);
+  assert.deepEqual(dropCompleted(s).outgoing.map((o) => o.listingId), ['b']);
+  const d = dropCompleted(s);
+  assert.equal(dropCompleted(d), d);
+});
+
+test('visiblePickups treats a completed row as absent so a listing can be re-picked', () => {
   const s0 = confirmOutgoing(sendRequests(empty, ['a'], 'maple', 1), 'a');
   const s = completeOutgoing(s0, 'a').state;
   const v = visiblePickups([mk('a')], ['a'], s, today);
-  assert.equal(v.cart.length, 0);
+  assert.deepEqual(v.cart.map((l) => l.id), ['a']);
   assert.equal(v.requested.length, 0);
   assert.equal(v.confirmed.length, 0);
 });

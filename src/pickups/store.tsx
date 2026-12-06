@@ -13,6 +13,7 @@ import {
   confirmIncoming as confirmIncomingLogic,
   confirmOutgoing,
   declineIncoming as declineIncomingLogic,
+  dropCompleted,
   hashId,
   MEETUP_POINTS,
   MeetupPointId,
@@ -120,7 +121,7 @@ export function PickupsProvider({ children }: { children: React.ReactNode }) {
     AsyncStorage.getItem(STORAGE_KEY)
       .then((raw) => {
         if (!mounted) return;
-        const stored = parseStoredPickups(raw);
+        const stored = dropCompleted(parseStoredPickups(raw));
         commit(stored);
         const now = Date.now();
         for (const row of stored.outgoing) {
@@ -155,6 +156,24 @@ export function PickupsProvider({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, listingsApi.listings]);
 
+  // Unpicking from Nearby/Recipes bypasses cancel(); clean up stale requests here.
+  useEffect(() => {
+    if (!ready || !listingsApi.ready) return;
+    const stale = stateRef.current.outgoing.filter(
+      (o) => (o.status === 'requested' || o.status === 'confirmed') && !listingsApi.pickedIds.includes(o.listingId),
+    );
+    if (stale.length === 0) return;
+    for (const row of stale) {
+      const timer = outgoingTimers.current.get(row.listingId);
+      if (timer) {
+        clearTimeout(timer);
+        outgoingTimers.current.delete(row.listingId);
+      }
+    }
+    void apply((s) => stale.reduce((acc, row) => cancelOutgoing(acc, row.listingId), s));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, listingsApi.ready, listingsApi.pickedIds, state.outgoing]);
+
   async function sendRequest(listingIds: string[], pointId: MeetupPointId) {
     if (listingIds.length === 0) return false;
     const ok = await apply((s) => sendRequests(s, listingIds, pointId, Date.now()));
@@ -181,7 +200,10 @@ export function PickupsProvider({ children }: { children: React.ReactNode }) {
     const listing = l.listings.find((x) => x.id === listingId);
     commit(next);
     const saved = await persist();
-    if (!listing) return saved;
+    if (!listing) {
+      await apply(dropCompleted);
+      return saved;
+    }
     const type = guessFoodType(listing.name);
     const added = await inv.addItem({
       name: listing.name,
@@ -193,6 +215,7 @@ export function PickupsProvider({ children }: { children: React.ReactNode }) {
       expiresOn: listing.expiresOn,
     });
     const unpicked = l.pickedIds.includes(listingId) ? await l.togglePick(listingId) : true;
+    if (added !== false && unpicked) await apply(dropCompleted);
     return saved && added !== false && unpicked;
   }
 
@@ -208,8 +231,12 @@ export function PickupsProvider({ children }: { children: React.ReactNode }) {
     const { state: next, changed } = completeIncomingLogic(stateRef.current, id);
     if (!changed) return false;
     const row = next.incoming.find((i) => i.id === id);
+    const given = row
+      ? apiRef.current.listingsApi.listings.find((l) => l.id === row.listingId)?.fromInventoryId
+      : undefined;
     commit(next);
     const saved = await persist();
+    if (given) await apiRef.current.inventory.removeItem(given);
     const removed = row ? await apiRef.current.listingsApi.removeListing(row.listingId) : true;
     return saved && removed;
   }

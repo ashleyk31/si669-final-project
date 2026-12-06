@@ -155,6 +155,12 @@ export function completeIncoming(
   return { state: changed ? { ...state, incoming } : state, changed };
 }
 
+/** Removes finished outgoing rows so the listing can be picked up again. */
+export function dropCompleted(state: PickupsState): PickupsState {
+  if (!state.outgoing.some((o) => o.status === 'completed')) return state;
+  return { ...state, outgoing: state.outgoing.filter((o) => o.status !== 'completed') };
+}
+
 function isExpired(expiresOn: string, today: Date): boolean {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(expiresOn);
   if (!m) return false;
@@ -180,7 +186,7 @@ export function visiblePickups(
     const listing = listings.find((l) => l.id === id);
     if (!listing || isExpired(listing.expiresOn, today)) continue;
     const pickup = state.outgoing.find((o) => o.listingId === id);
-    if (!pickup) cart.push(listing);
+    if (!pickup || pickup.status === 'completed') cart.push(listing);
     else if (pickup.status === 'requested') requested.push({ listing, pickup });
     else if (pickup.status === 'confirmed') confirmed.push({ listing, pickup });
   }

@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ export function PickupBanner() {
   const { banner, dismissBanner } = usePickups();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     if (!banner) return;
@@ -30,7 +31,7 @@ export function PickupBanner() {
           accessibilityLabel={`${banner.text}. Open pickups`}
           onPress={() => {
             dismissBanner();
-            router.push('/pickups');
+            if (pathname !== '/pickups') router.push('/pickups');
           }}
         >
           <Text style={styles.text}>{banner.text}</Text>
