@@ -25,7 +25,7 @@ const GROUPS: { key: Urgency; title: string }[] = [
 ];
 
 export default function Inventory() {
-  const { items, error, removeItem, draft, setDraft } = useInventory();
+  const { items, error, removeItem, draft, setDraft, receiptNotice, setReceiptNotice } = useInventory();
   const { listings } = useListings();
   const { profile, ready: profileReady } = useProfile();
   const { setEntries } = useCookList();
@@ -41,6 +41,14 @@ export default function Inventory() {
       setDraft(null);
     }
   }, [draft, setDraft]));
+
+  // A receipt import leaves a notice behind; show it once.
+  useFocusEffect(useCallback(() => {
+    if (receiptNotice) {
+      setNotice(receiptNotice);
+      setReceiptNotice(null);
+    }
+  }, [receiptNotice, setReceiptNotice]));
 
   useEffect(() => {
     if (!notice) return;
@@ -73,7 +81,7 @@ export default function Inventory() {
     <View style={styles.actionRow}>
       <ToolButton icon="add" label="Add food" primary onPress={() => setSheet({ kind: 'add' })} />
       <ToolButton icon="barcode-outline" label="Scan barcode" onPress={() => router.push('/scan')} />
-      <ToolButton icon="receipt-outline" label="Scan receipt" onPress={() => setNotice('Receipt scanning is coming soon — a teammate is building it.')} />
+      <ToolButton icon="receipt-outline" label="Scan receipt" onPress={() => router.push('/receipt')} />
     </View>
     {notice ? <View accessibilityRole="alert" style={styles.note}><Ionicons name="information-circle-outline" size={20} color={colors.green} /><Text style={styles.noteText}>{notice}</Text></View> : null}
     {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}

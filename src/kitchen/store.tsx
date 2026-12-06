@@ -24,6 +24,8 @@ type InventoryContextValue = {
   markShared: (id: string, listingId: string) => Promise<boolean>;
   draft: AddDraft | null;
   setDraft: (draft: AddDraft | null) => void;
+  receiptNotice: string | null;
+  setReceiptNotice: (value: string | null) => void;
 };
 
 const InventoryContext = createContext<InventoryContextValue | null>(null);
@@ -53,6 +55,7 @@ export function InventoryProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
   const [draft, setDraft] = useState<AddDraft | null>(null);
+  const [receiptNotice, setReceiptNotice] = useState<string | null>(null);
   // Always save from the latest list, even if two updates happen before a re-render.
   const itemsRef = useRef(items);
 
@@ -98,7 +101,7 @@ export function InventoryProvider({ children }: { children: React.ReactNode }) {
     return save(itemsRef.current.map(item => item.id === id ? { ...item, sharedListingId: listingId } : item), 'The shared status could not be saved on this device.');
   }
 
-  return <InventoryContext.Provider value={{ items, ready, error, addItem, removeItem, markShared, draft, setDraft }}>{children}</InventoryContext.Provider>;
+  return <InventoryContext.Provider value={{ items, ready, error, addItem, removeItem, markShared, draft, setDraft, receiptNotice, setReceiptNotice }}>{children}</InventoryContext.Provider>;
 }
 
 export function useInventory() {
