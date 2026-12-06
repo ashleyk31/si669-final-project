@@ -30,7 +30,7 @@ export function PickupBanner() {
           accessibilityLabel={`${banner.text}. Open pickups`}
           onPress={() => {
             dismissBanner();
-            router.push('/pickups' as never);
+            router.push('/pickups');
           }}
         >
           <Text style={styles.text}>{banner.text}</Text>
